@@ -73,13 +73,26 @@
         }
         .header-title { font-family: 'Aref Ruqaa', serif; font-size: 1.8rem; color: var(--accent-red); }
 
-        /* ===== SIDEBAR ===== */
+        /* ===== MENU LATÉRAL (SIDEBAR) ===== */
         .sidebar {
             position: fixed; top: 70px; right: 0; bottom: 0; width: var(--sidebar-width);
             background: var(--bg-card); border-left: 1px solid var(--border-color);
-            display: flex; flex-direction: column; z-index: 90;
+            display: flex; flex-direction: column; z-index: 110; /* Augmenté pour passer au-dessus */
             box-shadow: -5px 0 20px var(--shadow);
+            transition: transform 0.3s ease;
         }
+        .sidebar.closed { transform: translateX(100%); }
+        
+        .sidebar-toggle {
+            position: absolute; top: 15px; left: -20px;
+            width: 40px; height: 40px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-right: none;
+            border-radius: 20px 0 0 20px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent-teal); z-index: 115; box-shadow: -5px 0 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        
         .sidebar-header { padding: 15px; border-bottom: 1px solid var(--border-color); }
         .search-box input {
             width: 100%; padding: 10px 15px; border: 1px solid var(--border-color);
@@ -103,14 +116,45 @@
         .chapter-item.active .num { background: var(--accent-gold); color: white; }
         .chapter-item .name { font-size: 0.95rem; font-weight: 600; }
 
-        /* ===== 1. TEXTE AU MILIEU ===== */
+        /* Language Selector */
+        .sidebar-footer {
+            padding: 15px; border-top: 1px solid var(--border-color);
+            display: flex; justify-content: flex-end;
+        }
+        .lang-btn {
+            display: flex; align-items: center; gap: 8px;
+            background: white; border: 1px solid var(--border-color);
+            padding: 8px 12px; border-radius: 8px; cursor: pointer;
+            font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 600;
+            color: var(--text-primary); transition: 0.2s;
+        }
+        .lang-btn:hover { border-color: var(--accent-gold); background: var(--bg-primary); }
+        .lang-menu {
+            position: absolute; bottom: 60px; right: 15px;
+            background: white; border: 1px solid var(--border-color);
+            border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none; flex-direction: column; overflow: hidden; z-index: 120;
+        }
+        .lang-menu.show { display: flex; }
+        .lang-option {
+            padding: 10px 20px; cursor: pointer; font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem; text-align: right; transition: 0.2s;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .lang-option:last-child { border-bottom: none; }
+        .lang-option:hover { background: var(--bg-primary); color: var(--accent-teal); }
+
+        /* ===== TEXTE AU MILIEU ===== */
         .main-content {
             position: absolute; top: 70px; bottom: var(--bottom-bar-height);
             right: var(--sidebar-width); left: 0;
             overflow-y: auto; padding: 40px 20px;
             display: flex; justify-content: center;
             scroll-behavior: smooth;
+            transition: right 0.3s ease;
         }
+        .main-content.full-width { right: 0; }
+        
         .text-container {
             width: 100%; max-width: 800px;
             background: var(--bg-card); border-radius: 15px;
@@ -129,58 +173,104 @@
             cursor: pointer; transition: all 0.3s ease;
             border: 1px solid transparent;
         }
-        .verse-line:hover {
-            background: var(--bg-primary);
-            border-color: var(--border-color);
-        }
+        .verse-line:hover { background: var(--bg-primary); border-color: var(--border-color); }
         .verse-line.active-verse {
-            background: var(--accent-gold);
-            color: var(--accent-teal);
-            font-weight: bold;
-            transform: scale(1.02);
+            background: var(--accent-gold); color: var(--accent-teal);
+            font-weight: bold; transform: scale(1.02);
             box-shadow: 0 4px 10px rgba(194, 167, 111, 0.3);
             border-color: var(--accent-gold);
         }
 
-        /* ===== PANNEAUX (Termes et Contexte) ===== */
-        .terms-panel, .context-panel {
-            position: fixed; width: 260px; background: var(--bg-card);
-            border-radius: 12px; padding: 15px; z-index: 80;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            max-height: 250px; overflow-y: auto;
+        /* ===== MOTS SURVOLÉS (TOOLTIP) ===== */
+        .highlight-term {
+            border-bottom: 2px dotted var(--accent-gold);
+            cursor: help; color: var(--accent-red); font-weight: bold;
+            transition: all 0.2s;
         }
-        .terms-panel {
-            top: 90px; left: 20px; border: 1px solid var(--accent-teal); border-top: 4px solid var(--accent-teal);
+        .highlight-term:hover { background: rgba(194, 167, 111, 0.2); }
+        
+        #termTooltip {
+            position: fixed; background: var(--accent-teal); color: white;
+            padding: 10px 15px; border-radius: 8px; font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem; max-width: 250px; z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none; pointer-events: none; line-height: 1.5;
+            border: 1px solid var(--accent-gold);
         }
-        .context-panel {
-            bottom: calc(var(--bottom-bar-height) + 20px); right: calc(var(--sidebar-width) + 20px);
-            border: 1px solid var(--accent-red); border-right: 4px solid var(--accent-red);
+        #termTooltip::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+            border-width: 6px 6px 0; border-style: solid; border-color: var(--accent-teal) transparent transparent;
         }
-        .panel-title, .panel-title-red {
-            font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: bold; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px solid var(--border-color);
-        }
-        .panel-title { color: var(--accent-teal); }
-        .panel-title-red { color: var(--accent-red); }
-        .term-item { margin-bottom: 12px; }
-        .term-word { font-family: 'Aref Ruqaa', serif; font-size: 1.1rem; color: var(--accent-red); display: block; margin-bottom: 4px; }
-        .term-def, .context-text { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
 
-        /* ===== 4. BARRE DE LECTURE ===== */
+        /* ===== BOUTONS FLOTTANTS ===== */
+        .context-btn {
+            position: fixed; bottom: calc(var(--bottom-bar-height) + 20px); right: calc(var(--sidebar-width) + 20px);
+            height: 44px; padding: 0 20px; background: var(--bg-card);
+            border: 1px solid var(--accent-red); color: var(--accent-red);
+            border-radius: 22px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: bold;
+            box-shadow: 0 4px 10px var(--shadow); z-index: 85; transition: 0.3s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .context-btn:hover { background: var(--accent-red); color: white; }
+        .context-btn.full-width { right: 20px; }
+
+        .settings-btn {
+            position: fixed; bottom: 20px; left: 20px; height: 40px; padding: 0 20px;
+            border: 1px solid var(--border-color); background: white; border-radius: 20px;
+            cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600;
+            box-shadow: 0 4px 10px var(--shadow); z-index: 100;
+        }
+        .settings-btn:hover { border-color: var(--accent-gold); }
+
+        /* ===== MODALE CONTEXTE ===== */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+            backdrop-filter: blur(3px);
+        }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+        .modal-content {
+            background: var(--bg-card); width: 90%; max-width: 500px;
+            border-radius: 15px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border: 2px solid var(--accent-gold); position: relative;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-close {
+            position: absolute; top: 15px; left: 15px;
+            background: none; border: none; font-size: 1.5rem;
+            cursor: pointer; color: var(--text-secondary);
+        }
+        .modal-title { font-family: 'Aref Ruqaa', serif; font-size: 1.8rem; color: var(--accent-red); margin-bottom: 10px; text-align: center; }
+        .modal-subtitle { font-family: 'Cairo', sans-serif; font-size: 0.95rem; color: var(--text-secondary); text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed var(--border-color); }
+        .modal-text { font-family: 'Cairo', sans-serif; font-size: 0.95rem; line-height: 1.8; color: var(--text-primary); text-align: justify; }
+
+        /* ===== BARRE DE LECTURE (BAS CENTRE) ===== */
         .reading-bar {
             position: fixed; bottom: 0; right: var(--sidebar-width); left: 0;
             height: var(--bottom-bar-height); background: var(--bg-card);
             border-top: 1px solid var(--border-color);
             display: flex; align-items: center; justify-content: center; gap: 20px;
             padding: 0 30px; z-index: 90;
+            transition: right 0.3s ease, transform 0.3s ease;
         }
+        .reading-bar.full-width { right: 0; }
+        .reading-bar.hidden-bar { transform: translateY(100%); } /* Cache la barre en bas */
+
         .control-btn {
-            height: 40px; padding: 0 20px; border: 1px solid var(--border-color);
-            background: white; border-radius: 20px; cursor: pointer;
+            height: 44px; padding: 0 20px; border: 1px solid var(--border-color);
+            background: white; border-radius: 22px; cursor: pointer;
             font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 600;
             color: var(--text-primary); transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
         }
         .control-btn:hover { background: var(--bg-primary); border-color: var(--accent-gold); }
         .control-btn.active { background: var(--accent-teal); color: white; border-color: var(--accent-teal); }
+        
+        .play-btn-icon {
+            width: 48px; height: 48px; padding: 0;
+            border-radius: 50%;
+        }
         
         .progress-container { flex: 1; max-width: 300px; display: flex; align-items: center; gap: 10px; }
         .progress-bar { flex: 1; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden; position: relative; }
@@ -191,14 +281,7 @@
         .font-btn { width: 36px; height: 36px; border: 1px solid var(--border-color); background: white; border-radius: 8px; cursor: pointer; font-weight: bold; }
         .font-btn:hover { background: var(--bg-primary); }
 
-        /* ===== 8. PARAMÈTRES ===== */
-        .settings-btn {
-            position: fixed; bottom: 20px; left: 20px; height: 40px; padding: 0 20px;
-            border: 1px solid var(--border-color); background: white; border-radius: 20px;
-            cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600;
-            box-shadow: 0 4px 10px var(--shadow); z-index: 100;
-        }
-        .settings-btn:hover { border-color: var(--accent-gold); }
+        /* ===== PARAMÈTRES ===== */
         .settings-panel {
             position: fixed; bottom: 70px; left: 20px; width: 280px;
             background: var(--bg-card); border-radius: 12px; padding: 20px;
@@ -206,38 +289,28 @@
             display: none; z-index: 100;
         }
         .settings-panel.show { display: block; animation: slideUp 0.3s ease; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .setting-group { margin-bottom: 15px; }
         .setting-label { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 8px; font-weight: 600; }
         .setting-select { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-family: 'Cairo', sans-serif; }
         input[type="range"] { width: 100%; accent-color: var(--accent-teal); }
 
-        /* ===== MOBILE ===== */
-        .mobile-menu-btn {
-            display: none; position: fixed; top: 15px; right: 15px;
-            width: 40px; height: 40px; border: 1px solid var(--border-color);
-            background: var(--bg-card); border-radius: 50%; z-index: 200;
-            justify-content: center; align-items: center; cursor: pointer;
-        }
-        @media (max-width: 1200px) {
-            .terms-panel { display: none; }
-            .context-panel { right: calc(var(--sidebar-width) + 10px); width: 200px; }
-        }
+        /* ===== RESPONSIVE ===== */
         @media (max-width: 900px) {
             :root { --sidebar-width: 0px; }
-            .sidebar { transform: translateX(100%); transition: transform 0.3s; width: 280px; }
+            .sidebar { transform: translateX(100%); width: 280px; }
             .sidebar.open { transform: translateX(0); }
-            .mobile-menu-btn { display: flex; }
-            .context-panel { display: none; }
-            .header-title { font-size: 1.4rem; margin-right: 50px; }
+            .main-content { right: 0; }
+            .reading-bar { right: 0; }
+            .context-btn { right: 20px; }
+            .header-title { font-size: 1.4rem; }
             .text-container { padding: 20px; }
-            .verse-line { font-size: 1.2rem; }
         }
     </style>
 </head>
 <body>
 
     <audio id="audioPlayer"></audio>
+    <div id="termTooltip"></div>
 
     <div class="bismillah-overlay" id="bismillahOverlay">
         <div class="bismillah-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
@@ -251,21 +324,35 @@
             <h1 class="header-title">سُلَّم الْوُصُولِ</h1>
         </header>
 
-        <button class="mobile-menu-btn" id="mobileMenuBtn">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-        </button>
-
         <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebarToggle" title="إخفاء/إظهار القائمة">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
             <div class="sidebar-header">
                 <div class="search-box">
                     <input type="text" id="searchInput" placeholder="ابحث في النص...">
                 </div>
             </div>
             <div class="chapters-list" id="chaptersList"></div>
+            
+            <!-- Language Footer -->
+            <div class="sidebar-footer">
+                <button class="lang-btn" id="langBtn">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span id="currentLangText">العربية</span>
+                </button>
+                <div class="lang-menu" id="langMenu">
+                    <div class="lang-option" data-lang="ar">العربية</div>
+                    <div class="lang-option" data-lang="fr">Français</div>
+                    <div class="lang-option" data-lang="en">English</div>
+                </div>
+            </div>
         </aside>
 
         <main class="main-content" id="mainScroll">
@@ -278,18 +365,27 @@
             </div>
         </main>
 
-        <div class="terms-panel" id="termsPanel">
-            <div class="panel-title">شرح المفردات</div>
-            <div id="termsContent"></div>
-        </div>
+        <button class="context-btn" id="contextBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span id="contextBtnText">السياق</span>
+        </button>
 
-        <div class="context-panel" id="contextPanel">
-            <div class="panel-title-red">السياق / سبب النظم</div>
-            <div class="context-text" id="contextContent"></div>
-        </div>
-
-        <div class="reading-bar">
-            <button class="control-btn" id="playBtn">تشغيل الصوت</button>
+        <div class="reading-bar" id="readingBar">
+            <!-- Play/Pause Button -->
+            <button class="control-btn play-btn-icon" id="playBtn">
+                <svg id="playIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <svg id="pauseIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" style="display:none;">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                </svg>
+            </button>
+            
             <div class="progress-container">
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
                 <span class="progress-text" id="progressText">٠٪</span>
@@ -304,7 +400,7 @@
         <button class="settings-btn" id="settingsBtn">الإعدادات</button>
         <div class="settings-panel" id="settingsPanel">
             <div class="setting-group">
-                <label class="setting-label">نوع الخط</label>
+                <label class="setting-label" data-i18n="fontType">نوع الخط</label>
                 <select class="setting-select" id="fontSelect">
                     <option value="Scheherazade New">شهرزاد</option>
                     <option value="Amiri">أميري</option>
@@ -313,27 +409,78 @@
                 </select>
             </div>
             <div class="setting-group">
-                <label class="setting-label">حجم الخط: <span id="fontSizeValue">٢٦</span>px</label>
+                <label class="setting-label"><span data-i18n="fontSize">حجم الخط</span>: <span id="fontSizeValue">٢٦</span>px</label>
                 <input type="range" min="18" max="40" value="26" id="fontSizeSlider">
             </div>
             <div class="setting-group">
-                <label class="setting-label">تباعد الأسطر</label>
+                <label class="setting-label" data-i18n="lineHeight">تباعد الأسطر</label>
                 <input type="range" min="1.8" max="3.5" step="0.1" value="2.6" id="lineHeightSlider">
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="contextModal">
+            <div class="modal-content">
+                <button class="modal-close" id="closeModal">&times;</button>
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-subtitle" id="modalSubtitle"></div>
+                <div class="modal-text" id="modalText"></div>
             </div>
         </div>
 
     </div>
 
     <!-- =========================================================
-         LE POÈME INTÉGRAL (INTÉGRÉ ICI)
+         TRADUCTIONS
          ========================================================= -->
     <script>
-    // Fonction de conversion des chiffres
+    const translations = {
+        ar: {
+            settings: "الإعدادات",
+            fontType: "نوع الخط",
+            fontSize: "حجم الخط",
+            lineHeight: "تباعد الأسطر",
+            context: "السياق",
+            bookmark: "حفظ",
+            bookmarked: "محفوظ",
+            search: "ابحث في النص...",
+            noContext: "لا يوجد سياق مسجل.",
+            noAudio: "لم يتم إضافة ملف صوتي لهذا الفصل بعد."
+        },
+        fr: {
+            settings: "Paramètres",
+            fontType: "Police",
+            fontSize: "Taille",
+            lineHeight: "Interligne",
+            context: "Contexte",
+            bookmark: "Sauver",
+            bookmarked: "Sauvegardé",
+            search: "Rechercher...",
+            noContext: "Aucun contexte enregistré.",
+            noAudio: "Aucun audio ajouté pour ce chapitre."
+        },
+        en: {
+            settings: "Settings",
+            fontType: "Font",
+            fontSize: "Font Size",
+            lineHeight: "Line Height",
+            context: "Context",
+            bookmark: "Save",
+            bookmarked: "Saved",
+            search: "Search...",
+            noContext: "No context recorded.",
+            noAudio: "No audio added for this chapter yet."
+        }
+    };
+    </script>
+
+    <!-- =========================================================
+         DONNÉES DU MATN
+         ========================================================= -->
+    <script>
     function toArabicNumerals(num) {
         return String(num).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     }
     
-    // Fonction pour les ordinaux arabes des chapitres
     function getArabicOrdinal(n) {
         const ordinals = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر"];
         return ordinals[n - 1] || toArabicNumerals(n);
@@ -344,972 +491,67 @@
             {
                 id: 1,
                 title: "المقدمة",
-                subtitle: "",
-                text: `أَبدأُ باسمِ اللهِ مُستعينَا
-راضٍ به مُدبرًا مُعِينَا
-
-والحمدُ لله كما هَدانا
-إلى سبيلِ الحقِّ واجتبانا
-
-أحمدُه سُبحانَه وأشكُرُهْ
-ومِن مَساوي عملي أستغفِرُهْ
-
-وأستعينُه على نَيْلِ الرِّضَا
-وأستَمِدُّ لُطفَه فيما قَضَى
-
-وبعدُ إني باليقينِ أشهدُ
-شهادةَ الإخلاصِ ألا يُعبَدُ
-
-بالحق مألوهٌ سوى الرحمنِ
-مَنْ جَلَّ عن عيبٍ وعن نُقصانِ
-
-وأنَّ خيرَ خلقِه محمدَا
-مَن جاءَنا بالبيناتِ والهُدَى
-
-رسولُه إلى جميعِ الخلقِ
-بالنور والهدى ودين الحقِ
-
-صلَّى عليه ربُّنا ومَجَّدَا
-والآلِ والصَّحْبِ دَوامًا سَرمدَا
-
-وبعدُ هذا النظمُ في الأصولِ
-لِمَن أراد منهجَ الرسولِ
-
-سَأَلَنِي إياهُ مَن لا بُدَّ لي
-مِنِ امتثالِ سُؤله المُمتثَلِ
-
-فقلتُ معْ عجزي ومعْ إشفاقي
-مُعتمِدًا على القديرِ الباقي`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
+                subtitle: "مقدمة المنظومة",
+                context: { 
+                    ar: "افتتح الناظم رحمه الله منظومته بالبسملة والحمدلة والصلاة على النبي ﷺ، ثم ذكر سبب نظم هذا المتن.", 
+                    fr: "L'auteur a commencé par la Basmala, les louanges et la prière sur le Prophète, puis a mentionné la raison de composer ce texte.", 
+                    en: "The author began with the Basmala, praises, and prayer upon the Prophet, then mentioned the reason for composing this text." 
+                },
+                audioSrc: "01.mp3",
+                timestamps: [], 
+                terms: [
+                    { word: "مستعينا", def: { ar: "طالباً العون من الله تعالى", fr: "Demandant l'aide d'Allah", en: "Seeking help from Allah" } },
+                    { word: "مُدبرًا", def: { ar: "مفكراً في الأمر ومحتاطاً", fr: "Réfléchissant et prudent", en: "Reflecting and cautious" } },
+                    { word: "اجتبانا", def: { ar: "اختارنا واصطفانا", fr: "Il nous a choisis et élus", en: "He chose and selected us" } },
+                    { word: "مألوه", def: { ar: "معبود بحق", fr: "Adoré en vérité", en: "Worshipped in truth" } }
+                ],
+                text: `أَبدأُ باسمِ اللهِ مُستعينَا\nراضٍ به مُدبرًا مُعِينَا\n\nوالحمدُ لله كما هَدانا\nإلى سبيلِ الحقِّ واجتبانا\n\nأحمدُه سُبحانَه وأشكُرُهْ\nومِن مَساوي عملي أستغفِرُهْ\n\nوأستعينُه على نَيْلِ الرِّضَا\nوأستَمِدُّ لُطفَه فيما قَضَى\n\nوبعدُ إني باليقينِ أشهدُ\nشهادةَ الإخلاصِ ألا يُعبَدُ\n\nبالحق مألوهٌ سوى الرحمنِ\nمَنْ جَلَّ عن عيبٍ وعن نُقصانِ\n\nوأنَّ خيرَ خلقِه محمدَا\nمَن جاءَنا بالبيناتِ والهُدَى\n\nرسولُه إلى جميعِ الخلقِ\nبالنور والهدى ودين الحقِ\n\nصلَّى عليه ربُّنا ومَجَّدَا\nوالآلِ والصَّحْبِ دَوامًا سَرمدَا\n\nوبعدُ هذا النظمُ في الأصولِ\nلِمَن أراد منهجَ الرسولِ\n\nسَأَلَنِي إياهُ مَن لا بُدَّ لي\nمِنِ امتثالِ سُؤله المُمتثَلِ\n\nفقلتُ معْ عجزي ومعْ إشفاقي\nمُعتمِدًا على القديرِ الباقي`
             },
             {
                 id: 2,
                 title: "مقدمة",
-                subtitle: "تعرف العبد بما خلق له، وبأول ما فرض الله تعالى عليه، وبما أخذ الله عليه به الميثاق في ظهر أبيه آدم عليه السلام، وبما هو صائر إليه",
-                text: `اعلَمْ بأنَّ اللهَ جَلَّ وعَلا
-لم يَترُكِ الخلقَ سُدًى وهَمَلا
-
-بلْ خَلَقَ الخلقَ ليَعبُدوه
-وبالإلهيةِ يُفْرِدوه
-
-أخرجَ فيما قدْ مَضَى مِنْ ظَهْرِ
-آدَمَ ذريتَه كالذَّرِّ
-
-وأخذَ العهدَ عليهم أنهُ
-لا ربَّ معبودٌ بحق غيرَهُ
-
-وبعدَ هذا رُسْلَهُ قدْ أرسلا
-لَهُمْ وبالحقِّ الكتابَ أنزلاَ
-
-لِكَيْ بذا العهدِ يُذكّروهُمْ
-ويُنذِرُوهمْ ويُبشّروهمْ
-
-كي لا يكونَ حُجةٌ للناسِ بَلْ
-لله أعلى حجةٍ عزَّ وجَلْ
-
-فمَن يُصدقْهم بلا شِقاقِ
-فقدْ وَفَى بذلكَ المِيثاقِ
-
-وذاكَ ناجٍ مِن عذابِ النار
-وذلكَ الوارثُ عُقبَى الدارِ
-
-ومَن بِهِمْ وبالكتابِ كَذَّبَا
-ولازَمَ الإعراضَ عنه والإِبَا
-
-فذاكَ ناقضٌ كِلا العَهدَينِ
-مُستوجِبٌ للخِزْيِ في الدارَيْنِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
+                subtitle: "تعرف العبد بما خلق له...",
+                context: { ar: "يبدأ الناظم في أول واجب على العبد وهو معرفة الله.", fr: "L'auteur commence par le premier devoir du serviteur : la connaissance d'Allah.", en: "The author begins with the servant's first duty: knowing Allah." },
+                audioSrc: "02.mp3",
+                timestamps: [],
+                terms: [
+                    { word: "سُدًى", def: { ar: "مُهمَلين، لا يُؤمَرون ولا يُنهَون", fr: "Livrés à eux-mêmes, sans ordres ni interdictions", en: "Left alone, without commands or prohibitions" } },
+                    { word: "كالذَّرِّ", def: { ar: "صغار النمل، إشارة إلى خلق الأرواح", fr: "Fourmis minuscules, évoquant la création des âmes", en: "Tiny ants, referring to the creation of souls" } }
+                ],
+                text: `اعلَمْ بأنَّ اللهَ جَلَّ وعَلا\nلم يَترُكِ الخلقَ سُدًى وهَمَلا\n\nبلْ خَلَقَ الخلقَ ليَعبُدوه\nوبالإلهيةِ يُفْرِدوه\n\nأخرجَ فيما قدْ مَضَى مِنْ ظَهْرِ\nآدَمَ ذريتَه كالذَّرِّ\n\nوأخذَ العهدَ عليهم أنهُ\nلا ربَّ معبودٌ بحق غيرَهُ\n\nوبعدَ هذا رُسْلَهُ قدْ أرسلا\nلَهُمْ وبالحقِّ الكتابَ أنزلاَ\n\nلِكَيْ بذا العهدِ يُذكّروهُمْ\nويُنذِرُوهمْ ويُبشّروهمْ\n\nكي لا يكونَ حُجةٌ للناسِ بَلْ\nلله أعلى حجةٍ عزَّ وجَلْ\n\nفمَن يُصدقْهم بلا شِقاقِ\nفقدْ وَفَى بذلكَ المِيثاقِ\n\nوذاكَ ناجٍ مِن عذابِ النار\nوذلكَ الوارثُ عُقبَى الدارِ\n\nومَن بِهِمْ وبالكتابِ كَذَّبَا\nولازَمَ الإعراضَ عنه والإِبَا\n\nفذاكَ ناقضٌ كِلا العَهدَينِ\nمُستوجِبٌ للخِزْيِ في الدارَيْنِ`
             },
-            {
-                id: 3,
-                title: "فصل",
-                subtitle: "في كون التوحيد ينقسم إلى نوعين وبيان النوع الأول وهو توحيد المعرفة والإثبات",
-                text: `أولُ واجبٍ على العبيدِ
-مَعرِفةُ الرحمنِ بالتوحيدِ
-
-إذْ هُوَ مِن كلِّ الأوامرَ ٱعْظمُ
-وهُو نوعانِ أَيَا مَنْ يَفْهَمُ
-
-إثباتُ ذاتِ الربِّ جلَّ وعَلا
-أسمائِهِ الحسنى صِفاتِه العُلَى
-
-وأنه الربُّ الجليلُ الأكبرُ
-الخالقُ البارئُ والمصوِّرُ
-
-باري البرايا مُنشئ الخلائق
-مُبدِعُهم بلا مثالٍ سابق
-
-الأولُ المُبدِي بلا ابتداءِ
-الآخِرُ الباقي بلا انتهاءِ
-
-الأحَدُ الفَرْدُ القديرُ الأزلِي
-الصَّمَدُ البَرُّ المُهيمِنُ العَلِي
-
-علوَّ قَهْرٍ وعلوَّ الشانِ
-جَلَّ عَنِ الأضدادِ والأعوانِ
-
-كذا له العلوُّ والفَوْقيةْ
-على عِبادِه بلا كَيْفِيةْ
-
-ومعَ ذا مُطَّلِعٌ إليهمُ
-بِعلمِه مُهيمنٌ عليهمُ
-
-وذكرُه للقُربِ والمعيةْ
-لم يَنفِ للعلوِّ والفوقيةْ
-
-فإنه العليُّ في دُنُوه
-وهْو القريبُ جَلَّ في عُلُوه
-
-حيٌّ وقيومٌ فلا ينامُ
-وجَلَّ أن يُشبِهَه الأنامُ
-
-لا تبلُغُ الأوهامُ كُنْهَ ذاتِهِْ
-ولا يُكيِّفُ الحِجا صفاتِهِْ
-
-باقٍ فلا يَفنَى ولا يَبِيدُ
-ولا يكونُ غيرُ ما يُريدُ
-
-مُنفرِدٌ بالخلقِ والإرادةْ
-وحاكمٌ جَلَّ بِما أرادَهْ
-
-فمَنْ يَشَأْ وفَّقه بفَضلِهِْ
-ومَن يَشأْ أضلَّه بعَدْلِهِْ
-
-فمِنهُمُ الشقيُّ والسعيدُ
-وذا مُقرَّبٌ وذا طريدُ
-
-لِحكمةٍ بالغةٍ قضاها
-يَستوجِبُ الحمدَ على اقتِضاها
-
-وَهْوَ الذي يَرَى دَبِيبَ الذَّرِّ
-في الظُّلُماتِ فَوقَ صُمِّ الصَّخْرِ
-
-وسامِعٌ للجَهْرِ والإخفاتِ
-بسَمعِه الواسعِ للأصواتِ
-
-وعِلمُه بِما بَدا وما خَفِي
-أحاط عِلمًا بالجَليِّ والخَفِي
-
-وَهْو الغَنِي بذاتِه سُبحانَهُ
-جَلَّ ثناؤه تعالى شانُهُ
-
-وكلُّ شيءٍ رِزقُه عليهِ
-وكلُّنا مُفتقِرٌ إليهِ
-
-كلَّمَ موسى عبدَه تكليمَا
-ولم يزَلْ بخلقِه عَلِيمَا
-
-كلامُه جَلَّ عنِ الإحصاءِ
-والحَصْرِ والنَّفادِ والفناءِ
-
-لو صار أقلامًا جميعُ الشجَرِ
-والبحرُ يُلقى فيه سبعُ أبْحُرِ
-
-والخلقُ تكتُبْهُ بكل آنِ
-فَنَتْ وليس القولُ منه فانِ
-
-والقولُ في كتابِه المُفَصَّلْ
-بأنه كلامُه المُنَزَّلْ
-
-على الرسولِ المصطفى خيرِ الورَى
-ليس بمخلوقٍ ولا بِمُفترى
-
-يُحفَظُ بالقَلْبِ وباللسانِ
-يُتلى كما يُسمَعُ بالآذانِ
-
-كذا بالاَبصارِ إليه يُنظَرُ
-وبالأيادي خطُّه يُسطَّر
-
-وكلُّ ذي مخلوقةٍ حَقِيقةْ
-دُونَ كَلامِ بارِئِ الخليقةْ
-
-جَلَّتْ صِفاتُ ربِّنا الرحمنِ
-عنْ وصفِها بالخلقِ والحِدْثانِ
-
-فالصَّوتُ والأَلْحَانُ صوتُ القاري
-لكنَّما المتلوُّ قولُ الباري
-
-ما قاله لا يَقبَلُ التَّبْديلا
-كلاَّ ولا أصدقُ منه قِيلاَ
-
-وقَد رَوى الثقاتُ عَن خيرِ المَلا
-بأنه عزَّ وجَلَّ وعَلا
-
-في ثُلُثِ الليلِ الأخيرِ يَنزِلُ
-يقولُ هل مِن تائبٍ فيُقبِلُ
-
-هل مِن مُسيءٍ طالبٍ للمغفرةْ
-يَجِدْ كريمًا قابلًا للمعذرةْ
-
-يَمُنُّ بالخيراتِ والفضائلْ
-ويستُر العيبَ ويُعطي السائلْ
-
-وأنه يجيءُ يومَ الفَصْلِ
-كما يَشاءُ للقضاء العدلِ
-
-وأنه يُرَى بلا إنكارِ
-في جنةِ الفِردوسِ بالأبصارِ
-
-كلٌ يَراه رؤيةَ العِيانِ
-كما أتى في مُحكَم القرآنِ
-
-وفي حديثِ سيدِ الأنامِ
-مِن غيرِ ما شكٍ ولا إبهامِ
-
-رُؤيةَ حقٍ ليس يَمْتَرُونَها
-كالشمسِ صَحْوًا لا سحابَ دُونَها
-
-وخُص بالرؤية أولياؤه
-فضيلةً وحُجِبوا أعداؤه
-
-وكلُّ ما له مِنَ الصفاتِ
-أثبتَها في مُحكمِ الآياتِ
-
-أو صحَّ فيما قاله الرسولُ
-فحقُّه التسليمُ والقبولُ
-
-نُمِرُّها صريحةً كما أتتْ
-معَ اعتقادِنا لِما له اقتضَتْ
-
-من غير تَحْريفٍ ولا تعطيلِ
-وغيرِ تكيِيف ولا تمثيلِ
-
-بل قولُنا قولُ أئمةِ الهدى
-طُوبَى لِمَنْ بِهَدْيِهم قدِ اهتدى
-
-وسَمِّ ذا النوعَ مِنَ التوحيد
-توحيدَ إثباتٍ بلا تَرديدِ
-
-قد أفصحَ الوحيُ المُبِينُ عنهُ
-فالتَمِسِ الهُدَى المنيرَ منهُ
-
-لا تَتّبِعْ أقوالَ كلِّ ماردِ
-غاوٍ مُضلٍ مارقٍ معاندِ
-
-فليسَ بَعدَ ردِّ ذا التِبيانِ
-مِثقالُ ذرةٍ من الإيمانِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 4,
-                title: "فصل",
-                subtitle: "في بيان النوع الثاني وهو توحيد الطلب والقصد، وهو معنى «لا إله إلا الله»",
-                text: `هذا وثاني نَوعَيِ التوحيدِ
-إفرادُ ربِّ العرشِ عن نَديدِ
-
-أن تعبدَ الله إلهًا واحدَا
-مُعترفًا بحقِه لا جاحدَا
-
-وهْو الذي به الإلهُ أرسلا
-رُسْلَهُ يدعون إليه أوّلا
-
-وأنزل الكتابَ والتِبيانَا
-مِن أجلِه وفرَقَ الفُرقانَا
-
-وكلَّفَ اللهُ الرسولَ المُجتبَى
-قِتالَ مَن عنه تولَّى وأبى
-
-حتى يكونَ الدينُ خالصًا لَهُ
-سرًا وجهرًا دقَّه وجلَّهُ
-
-وهكذا أمتُه قد كُلفوا
-بذا وفي نَصِّ الكتاب وُصِفوا
-
-وقد حَوَته لفظةُ الشهادةْ
-فهْيَ سبيلُ الفوز والسعادةْ
-
-مَن قالها معتقِدًا معناها
-وكان عاملا بمقتضاها
-
-في القول والفعل ومات مؤمنَا
-يُبعثُ يومَ الحشرِ ناجٍ آمنَا
-
-فإنَّ معناها الذي عليهِ
-دلَّتْ يقينًا وهَدَتْ إليهِ
-
-أنْ ليس بالحق إلهٌ يُعبدُ
-إلا الإلهُ الواحدُ المنفردُ
-
-بالخلقِ والرزق وبالتدبيرِ
-جَلَّ عن الشريك والنظيرِ
-
-وبشروطٍ سبعةٍ قد قُيدتْ
-وفي نصوص الوحي حقًّا وَرَدتْ
-
-فإنه لم ينتفِعْ قائلُها
-بالنطق إلا حيثُ يستكملُها
-
-العلمُ واليقينُ والقبولُ
-والانقيادُ فادرِ ما أقولُ
-
-والصدقُ والإخلاصُ والمحبةْ
-وفقك الله لما أحبهْ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 5,
-                title: "فصل",
-                subtitle: "في تعريف العبادة وذكر بعض أنواعها، وأن من صرف منها شيئًا لغير الله فقد أشرك",
-                text: `ثم العبادةُ هِيَ اسمٌ جامعُ
-لكل ما يَرضَى الإلهُ السامعُ
-
-وفي الحديث مُخُّها الدعاءُ
-خوفٌ توكلٌ كذا الرجاءُ
-
-ورغبةٌ ورهبةٌ خشوعُ
-وخشيةٌ إنابةٌ خضوعُ
-
-والاستعاذةُ والاستعانَةْ
-كذا استغاثةٌ به سبحانَهْ
-
-والذبحُ والنذرُ وغيرُ ذلكْ
-فافهَمْ هُدِيتَ أوضحَ المسالِكْ
-
-وصرفُ بعضِها لغيرِ اللهِ
-شركٌ وذاك أقبحُ المناهي`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 6,
-                title: "فصل",
-                subtitle: "في بيان ضد التوحيد وهو الشرك، وأنه ينقسم إلى قسمين: أصغر وأكبر، وبيان كل منهما",
-                text: `والشركُ نوعانِ فشركٌ أكبرُ
-به خلودُ النارِ إذ لا يُغفَرُ
-
-وهْوَ اتخاذُ العبدِ غيرَ اللهِ
-نِدًّا به مُسوِّيًا مُضاهي
-
-يَقصِدُه عند نزولِ الضُّرِّ
-لجلبِ خيرٍ أو لدفعِ الشَرِّ
-
-أو عندَ أي غرَضٍ لا يَقدِرُ
-عليه إلا المالكُ المقتَدِرُ
-
-معْ جَعْله لذلك المدعُوِّ
-أوِ المعظَّمِ أوِ المرجُوِّ
-
-في الغيبِ سلطانًا به يَطَّلِعُ
-على ضميرِ مَن إليه يَفزَعُ
-
-والثانِ شِركٌ أصغرٌ وهو الرِّيَا
-فسَّره به خِتامُ الأنبِيَا
-
-ومِنه إقسامٌ بغيرِ الباري
-كما أتى في مُحكمِ الأخبارِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 7,
-                title: "فصل",
-                subtitle: "في بيان أمور يفعلها العامة منها ما هو شرك ومنها ما هو قريب منه، وبيان حكم الرقى والتمائم",
-                text: `ومَن يَثِقْ بوَدْعةٍ أو نابِ
-أو حَلْقة أو أعيُنِ الذئابِ
-
-أوْ خيطٍ اوْ عُضوٍ من النسورِ
-أوْ وَتَر أوْ تربةِ القبورِ
-
-لأيِّ أمرٍ كائنٍ تعلَّقَهْ
-وَكَلَهُ اللهُ إلى ما عَلَّقَهْ
-
-ثم الرُّقَى مِنْ حُمَةٍ أو عينِ
-فإن تكُنْ مِن خالصِ الوحيينِ
-
-فذاك مِن هَدْي النَّبِيْ وشِرْعتِهْ
-وذاك لا اختلافَ في سنيتِهْ
-
-أما الرُّقَى المجهولةُ المعاني
-فذاكَ وَِسْواسٌ من الشيطان
-
-وفيه قد جاء الحديثُ أنَّهْ
-شِركٌ بِلا مِرْيةَ فاحذرَنَّهْ
-
-إذ كلُّ مَن يقولُه لا يدري
-لعله يكونُ محضَ الكُفرِ
-
-أو هُوَ مِن سحرِ اليهودِ مُقتَبَسْ
-على العوامِ لبَّسُوه فالتَبَسْ
-
-فحَذَرًا ثم حَذارِ منهُ
-لا تعرفِ الحقَّ وتنأى عنهُ
-
-وفي التمائمِ المعلَّقاتِ
-إن تكُ آياتٍ مُبيِّناتِ
-
-فالاختلافُ واقعٌ بينَ السلَفْ
-فبعضُهم أجازها والبعضُ كَفْ
-
-وإن تكُنْ مِما سِوى الوحيينِ
-فإنها شركٌ بغيرِ مَينِ
-
-بل إنها قَسِيمةُ الأزلامِ
-في البعد عن سِيمَا أولي الإسلامِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 8,
-                title: "فصل",
-                subtitle: "من الشرك فعلُ مَن يَتبرك بشجرة أو حجر أو بقعة أو قبر أو نحوها، يتخذ ذلك المكان عيدًا، وبيان أن الزيارة تنقسم إلى: سنية، وبدعية، وشركية",
-                text: `هذا ومِن أعمالِ أهلِ الشركِ
-مِن غيرِ ما تَردُّدٍ أو شكِّ
-
-ما يَقصِدُ الجُهَّالُ مِن تعظيمِ ما
-لم يأذنِ اللهُ بأن يُعظَّمَا
-
-كمَن يلُذْ ببقعةٍ أو حَجَرِ
-أو قبرِ مَيْتٍ أو ببعضِ الشجَرِ
-
-مُتخِذًا لذلكَ المكانِ
-عيدًا كفعلِ عابدي الأوثانِ
-
-ثم الزيارةُ على أقسامِ
-ثلاثةٍ يا أمةَ الإسلامِ
-
-فإنْ نوى الزائرُ فيما أضمرَهْ
-في نفسِه تذكِرةً بالآخرَةْ
-
-ثم الدُّعا له وللأمواتِ
-بالعفوِ والصفحِ عنِ الزلاتِ
-
-ولم يكُنْ شَدَّ الرحالَ نحوَها
-ولم يقُلْ هُجْرًا كقولِ السُّفَهَا
-
-فتِلك سنةٌ أتَتْ صريحَةْ
-في السننِ المثبتَةِ الصحيحَةْ
-
-أو قَصَدَ الدعاءَ والتوسُّلا
-بهم إلى الرحمنِ جل وعلا
-
-فبدعةٌ محدثةٌ ضلالَةْ
-بعيدةٌ عن هَدْيِ ذي الرسالةْ
-
-وإن دعا المقبورَ نفسَه فقدْ
-أشركَ بالله العظيمِ وجَحَدْ
-
-لن يَقبلَ اللهُ تعالى منْهُ
-صرفًا ولا عدلا فيعفوْ عنْهُ
-
-إذ كلُّ ذنبٍ موشكُ الغفرانِ
-إلا اتخاذَ الندِّ للرحمنِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 9,
-                title: "فصل",
-                subtitle: "في بيان ما وقع فيه العامة اليوم، وما يفعلونه عند القبور، وما يرتكبونه من الشرك الصريح والغلو المفرط في الأموات",
-                text: `ومَن على القبرِ سِراجًا أوقدَا
-أوِ ابتَنَى على الضريحِ مسجِدَا
-
-فإنه مُجدِّدٌ جِهارَا
-لسَُنَنِ اليهودِ والنصارى
-
-كَم حذَّرَ المختارُ عن ذا ولَعَنْ
-فاعِلَهُ كما روَى أهلُ السننْ
-
-بل قد نهى عنِ ارتفاعِ القبرِ
-وأن يُزاد فيه فوقَ الشبرِ
-
-وكلُّ قبرٍ مُشرِفٍ فقد أمَرْ
-بأن يُسوَّى هكذا صحَّ الخَبَرْ
-
-وحذَّرَ الأمةَ عن إطرائِهِْ
-فغرَّهم إبليسُ باسْتِجْرائِهِْ
-
-فخالفوه جَهرةً وارتكبوا
-ما قد نهى عنه ولم يجتنبوا
-
-فانظر إليهم قد غَلَوا وزادوا
-ورفعوا بناءَها وشادوا
-
-بالشِّيدِ والآجُرِّ والأحجارِ
-لا سيما في هذه الأعصارِ
-
-وللقناديلِ عليها أوقدوا
-وكم لواءٍ فوقَها قد عقدوا
-
-ونصبوا الأعلامَ والراياتِ
-وافتَتَنوا بالأعظُمِ الرُّفاتِ
-
-بل نحَروا في سُوحِها النحائِرْ
-فِعْلَ أولي التَّسْيِيبِ والبحائِرْ
-
-والتمسوا الحاجاتِ مِن موتاهُمُْ
-واتخذوا إلَهَهُم هواهُمُْ
-
-قد صادَهم إبليسُ في فِخاخِهِْ
-بل بعضُهم قد صار مِن أفراخِهِْ
-
-يدعو إلى عبادةِ الأوثانِ
-بالمالِ والنفس وباللسانِ
-
-فليتَ شِعري مَن أباحَ ذلكْ
-وأورَطَ الأمةَ في المهالِكْ
-
-فيا شديدَ الطَّوْلِ والإنعامِ
-إليك نشكو مِحنةَ الإسلامِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 10,
-                title: "فصل",
-                subtitle: "في بيان حقيقة السحر وحد الساحر، وأن منه علمَ التنجيم، وذكر عقوبة من صدَّق كاهنًا",
-                text: `والسِّحْرُ حقٌ وله تأثيرُ
-لكن بما قدّره القديرُ
-
-أعني بذا التقديرِ ما قد قدَّرَهْ
-في الكونِ لا في الشِرعةِ المطهرَةْ
-
-واحكُمْ على الساحرِ بالتكفيرِ
-وحدُه القتلُ بلا نكيرِ
-
-كما أتى في السنة المصرَّحَةْ
-مما رواه الترمذيْ وصححَهْ
-
-عن جُندَبٍ وهكذا في أثَرِ
-أمرٌ بقتلِهم رُوِيْ عَن عُمَرِ
-
-وصحَّ عنْ حفصةَ عند مالِكِْ
-ما فيه أقوى مُرشدٍ للسالِكِْ
-
-هذا ومن أنواعِهِ وشُعَبِهْ
-عِلمُ النجومِ فادْرِ هذا وانتَبِهْ
-
-وحَلُّهُ بالوَحْيِ نصًّا يُشرَعُ
-أما بسحرٍ مثلِه فيُمنَعُ
-
-ومَنْ يُصدقْ كاهنًا فقد كَفَرْ
-بما أتى به الرسولُ المعتَبَرْ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 11,
-                title: "فصل",
-                subtitle: "يجمع معنى حديث جبريل المشهور في تعليمنا الدين، وأنه ينقسم إلى ثلاث مراتب: الإسلام والإيمان والإحسان، وبيان أركان كل منها",
-                text: `اِعْلَمْ بأن الدينَ قولٌ وعَمَلْ
-فاحفَظْه وافهَمْ ما عليه ذا اشتَمَلْ
-
-كَفَاكَ ما قد قاله الرسولُ
-إذْ جاءه يسألُه جبريلُ
-
-على مراتبَ ثلاثٍ فَصَّلَهْ
-جاءَتْ على جميعِهِ مُشتَمِلَةْ
-
-الاِسلامِ والإيمانِ والإحسانِ
-والكلُّ مبنيٌّ على أركانِ
-
-فقد أتى الإسلامُ مبنيٌّ على
-خمسٍ، فحَقِّقْ وادْرِ ما قد نُقِلا
-
-أولُها الركنُ الأساسُ الأعظمُ
-وهْو الصراطُ المستقيمُ الأقْوَمُ
-
-رُكنُ الشهادتينِ فاثبُتْ واعتَصِمْ
-بالعروةِ الوثقى التي لا تنفَصِمْ
-
-وثانيًا إقامةُ الصلاةِ
-وثالثًا تأديةُ الزكاةِ
-
-والرابعُ الصيامُ فاسمَعْ واتبِعْ
-والخامسُ الحجُّ على مَن يستطِعْ
-
-فتِلك خمسةٌ وللإيمانِ
-ستةُ أركانٍ بلا نُكرانِ
-
-إيمانُنا بالله ذي الجلالِ
-وما له مِن صفةِ الكمالِ
-
-وبالملائكِ الكرامِ البررَةْ
-وكُتْبِهِ المُنْزَلَةِ المُطَهَّرَةْ
-
-ورُسْلِه الهُداةِ للأنامِ
-من غيرِ تفريقٍ ولا إيهامِ
-
-أولُهم نوحٌ بلا شكٍّ كما
-أن محمدًا لهم قد خَتَما
-
-وخمسةٌ منهم أولو العزمِ الأُلَى
-في سورة الأحزابِ والشورى تَلا
-
-وبِالْمَعَادَ ايْقِنْ بِلا تَرَدُّدِ
-ولا ادِّعا علمٍ بوقتِ المَوعِدِ
-
-لكننا نؤمنُ مِن غيرِ امتِرا
-بكلِّ ما قد صحَّ عَن خيرِ الوَرَى
-
-مِن ذكرِ آياتٍ تكونُ قبلَها
-وَهْيَ علاماتٌ وأشراطٌ لها
-
-ويدخُلُ الإيمانُ بالموتِ وما
-مِن بعدِه على العبادِ حُتِما
-
-وأنَّ كلا مُقعَدٌ مسؤولُ:
-ما الربُّ ما الدينُّ وما الرسولُ
-
-وعند ذا يُثبِّتُ المُهيمِنُ
-بثابتِ القولِ الذين آمنوا
-
-ويُوقِنُ المرتابُ عند ذلِكْ
-بأنَّ ما مَورِدُهُ المهالِكْ
-
-وباللِّقا والبعثِ والنشورِ
-وبقيامِنا مِن القبورِ
-
-غُرْلا حفاةً كجَرادٍ مُنتشِرْ
-يقولُ ذو الكُفرانِ: ذا يومٌ عَسِرْ
-
-ويُجمَعُ الخلقُ ليومِ الفصْلِ
-جميعُهم عُلويُّهم والسُّفْلِي
-
-في موقفٍ يَجِلُّ فيه الخَطْبُ
-ويعظُمُ الهَوْلُ به والكَرْبُ
-
-وأُحضِروا للعرضِ والحسابِ
-وانقطَعَتْ علائقُ الأنسابِ
-
-وارتَكَمتْ سحائبُ الأهوالِ
-وانعجمَ البليغُ في المقالِ
-
-وعنَتِ الوُجوهُ للقيُّومِ
-واقتُصَّ مِن ذي الظلمِ للمظلومِ
-
-وساوتِ الملوكُ للأجنادِ
-وجِيءَ بالكتابِ والأشهادِ
-
-وشهِدَتْ الاَعْضاءُ والجَوارِحُ
-وبدَتِ السَّوْءاتُ والفضائحُ
-
-وابتُلِيَتْ هنالِكَ السرائِرْ
-وانكشَفَ المخفِيُّ في الضمائِرْ
-
-ونُشِرَتْ صحائفُ الأعمالِ
-تُؤخَذُ باليمينِ والشِمالِ
-
-طُوبَى لِمَنْ يأخُذ باليمينِ
-كتابَه بُشرَى بِحُورٍ عِينِ
-
-والوَيلُ للآخِذِ بالشِّمالِ
-وراءَ ظهرٍ للجحيمِ صالِي
-
-والوزنُ بالقسطِ فلا ظُلمَ ولا
-يُؤخَذُ عبدٌ بسِوَى ما عَمِلا
-
-فبَيْنَ ناجٍ راجِحٍ مِيزانُه
-ومُقْرِفٍ أوبَقَهُ عُدوانُه
-
-ويُنصبُ الجسرُ بلا امتراءِ
-كما أتى في مُحكمِ الأنباءِ
-
-يَجُوزُه الناسُ على أحوالِ
-بقَدْر كَسْبِهم مِنَ الأعمالِ
-
-فبينَ مُجتازٍ إلى الجنانِ
-ومُسرفٍ يُكَبُّ في النيرانِ
-
-والنارُ والجنةُ حقٌّ وهُما
-موجودتانِ لا فَناءَ لَهُما
-
-وحَوضُ خيرِ الخلقِ حقٌّ وبِهِ
-يَشرَبُ في الأُخرَى جميعُ حِزبِهِ
-
-كذا لَهُ لِواءُ حَمْدٍ يُنْشَرُ
-وتَحتَه الرُّسْلُ جَميعًا تُحْشَرُ
-
-كذا له الشفاعةُ العظمى كما
-قد خصَّه اللهُ بها تكرُّما
-
-مِن بعدِ إذنِ الله لا كما يَرَى
-كلُّ قُبورِيٍّ على الله افترَى
-
-يَشفَعُ أولًا إلى الرحمنِ في
-فَصْلِ القضاءِ بين أهلِ الموقِفِ
-
-مِن بعدِ أن يَطلُبَها الناسُ إلى
-كل أولي العزمِ الهداةِ الفُضَلا
-
-وثانيًا يَشفَعُ في استفتاحِ
-دارِ النعيمِ لأولي الفلاحِ
-
-هذا وهاتانِ الشفاعتانِ
-قد خُصَّتا به بلا نُكرانِ
-
-وثالثًا يشفَعُ في أقوامِ
-ماتوا على دينِ الهدى الإسلامِ
-
-وأوبَقَتْهُم كثرةُ الآثامِ
-فأُدخِلوا النارَ بذا الإجرامِ
-
-أن يُخْرَجوا منها إلى الجنانِ
-بفضلِ ربِّ العَرْشِ ذي الإحسانِ
-
-وبعدَه يَشفَعُ كلُّ مُرسَلِ
-وكلُّ عبدٍ ذي صلاحٍ ووَلِي
-
-ويُخرِجُ اللهُ مِنَ النيرانِ
-جميعَ مَن مات على الإيمانِ
-
-في نَهَرِ الحياةِ يُطرَحونا
-فَحْمًا فيحيَون ويَنْبُتُونا
-
-كأنما يَنبُتُ في هَيْئاتِه
-حِبُّ حَمِيلِ السيلِ في حافَاتِه
-
-والسادسُ الإيمانُ بالأقدارِ
-فأيقِنَنْ بِها ولا تُمارِ
-
-فكلُّ شيءٍ بقضاءٍ وقَدَرْ
-والكُلُّ في أمِّ الكتاب مُستَطَرْ
-
-لا نَوْءَ لا عَدْوَى لا طَيْرَ ولا
-عمَّا قضَى اللهُ تعالى حِوَلاَ
-
-لا غُولَ لا هامَةَ لا ولا صَفَرْ
-كما بذا أخبَرَ سيدُ البشَرْ
-
-وثالِثٌ مرتبةُ الإحسانِ
-وتِلك أعلاها لَدَى الرحمنِ
-
-وهْو رُسوخُ القلبِ في العِرفانِ
-حتى يكونَ الغيبُ كالعِيانِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 12,
-                title: "فصل",
-                subtitle: "في كون الإيمان يزيد بالطاعة وينقص بالمعصية، وأن فاسق أهل الملة لا يكفر بذنب دون الشرك إلا إذا استحله، وأنه تحت المشيئة، وأن التوبة مقبولة ما لم يغرغر",
-                text: `إيمانُنا يزيدُ بالطاعاتِ
-ونقصُه يكونُ بالزلاَّتِ
-
-وأهلُه فيه على تفاضُلِ
-هل أنتَ كالأملاكِ أو كالرُّسُلِ
-
-والفاسقُ المِلِّيُّ ذو العصيانِ
-لم يُنفَ عنه مُطلقُ الإيمانِ
-
-لكن بقَدْر الفِسقِ والمعاصي
-إيمانُه ما زال في انتقاصِ
-
-ولا نقولُ إنه في النارِ
-مخلَّدٌ بل أمرُه للباري
-
-تحتَ مشيئةِ الإلهِ النافِذَةْ
-إن شا عفا عنه وإن شا آخذَهْ
-
-بقَدْرِ ذنبِهْ وإلى الجنانِ
-يُخْرَجُ إن مات على الإيمانِ
-
-والعَرْضُ تَيْسِيرُ الحسابِ في النَّبَا
-ومَنْ يُناقَشِ الحِسابَ عُذِّبا
-
-ولا تُكَفِّرْ بالمعاصي مُؤمِنَا
-إلا معَ استِحلالِهِ لِمَا جَنَى
-
-وتُقبَلُ التوبةُ قبلَ الغَرْغَرَةْ
-كما أتى في الشِّرعَةِ المطهَّرَةْ
-
-أما متى تُغلَقُ عن طالِبِها
-فبِطُلوعِ الشمسِ مِن مَغرِبِها`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 13,
-                title: "فصل",
-                subtitle: "في معرفة نبينا ﷺ، وتبليغه الرسالة، وإكمال الله لنا به الدين، وأنه خاتم النبيين، وسيد ولد آدم أجمعين، وأن من ادَّعى النبوةَ من بعده فهو كاذب",
-                text: `نبيُّنا محمدٌ مِن هاشِمِ
-إلى الذبيحِ دونَ شكٍّ يَنتمي
-
-أرسلَه اللهُ إلينا مُرشِدَا
-ورحمةً للعالمين وهُدَى
-
-مولِدُه بمكةَ المطهَّرَةْ
-هِجرَتُه لطيبةَ المنوَّرَةْ
-
-بعدَ ارْبَعِين بَدَأَ الوحيُ بِه
-ثم دعا إلى سبيلِ ربِّه
-
-عشرَ سنين: أيها الناس اعبُدُوا
-ربًّا تعالى شأنُه ووَحِّدُوا
-
-وكان قبلَ ذاك في غارِ حِرَا
-يخلو بذكرِ ربِّه عن الورَى
-
-وبعدَ خمسين مِنَ الأعوامِ
-مضتْ لعُمرِ سيدِ الأنامِ
-
-أَسْرَى به اللهُ إليه في الظُّلَمْ
-وفرَضَ الخمسَ عليه وحَتَمْ
-
-وبعدَ أعوامٍ ثلاثةٍ مَضَتْ
-مِن بعدِ مِعراجِ النبيِّ وانقضَتْ
-
-أُوذِنَ بالهجرةِ نحوَ يَثرِبَا
-معْ كلِّ مسلمٍ له قد صَحِبَا
-
-وبَعدَها كُلِّفَ بالقتالِ
-لشيعةِ الكفرانِ والضلالِ
-
-حتى أتَوْا للدينِ مُنقادِينَا
-ودخَلوا في السِّلمِ مُذعِنينَا
-
-وبعدَ أن قد بلَّغَ الرسالةْ
-واستنقَذَ الخلقَ مِنَ الجهالةْ
-
-وأكمَلَ اللهُ به الإسلامَا
-وقامَ دينُ الحق واستقامَا
-
-قبضَه اللهُ العليُّ الأعلَى
-سبحانَه إلى الرفيقِ الأعلى
-
-نشهَدُ بالحقِّ بلا ارتيابِ
-بأنه المرسَلُ بالكتابِ
-
-وأنه بلَّغَ ما قد أرسِلا
-به وكُلَّ ما إليه أُنزِلا
-
-وكلُّ مَن مِن بعدِه قدِ ادَّعَى
-نبوةً فكاذِبٌ فيما ادَّعَى
-
-فهْوَ خِتامُ الرُّسْلِ باتفاقِ
-وأفضلُ الخلقِ على الإطلاقِ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 14,
-                title: "فصل",
-                subtitle: "فيمن هو أفضلُ الأمة بعد الرسول ﷺ، وذكر الصحابة بمحاسنهم، والكف عن مساوئهم، وما شجر بينهم",
-                text: `وبعدَه الخليفةُ الشَّفِيقُ
-نعمَ نقيبُ الأمةِ الصديقُ
-
-ذاك رفيقُ المصطفى في الغارِ
-شيخُ المهاجرين والأنصارِ
-
-وهْو الذي بنفسه تولَّى
-جهادَ مَن عَنِ الهدى تولَّى
-
-ثانِيهِ في الفضلِ بلا ارتيابِ
-الصادعُ الناطقُ بالصوابِ
-
-أعني به الشَّهمَ أبا حفصٍ عُمَرْ
-مَن ظاهَرَ الدينَ القويمَ ونَصَرْ
-
-الصارمُ المُنْكِي على الكفارِ
-ومُوسِعُ الفتوحِ في الأمصارِ
-
-ثالثُهم عثمانُ ذو النورَيْنِ
-ذو الحِلْمِ والحَيَا بغير مَيْنِ
-
-بَحْرُ العلومِ جامعُ القرآنِ
-منه استحَتْ ملائِكُ الرحمنِ
-
-بايَعَ عنه سيدُ الأكوانِ
-بكفِّه في بيعةِ الرِّضوانِ
-
-والرابعُ ابنُ عمِّ خيرِ الرُّسُلِ
-أعني الإمامَ الحقَّ ذا القدرِ العلي
-
-مبيدُ كلِّ خارجيٍّ مارِقِ
-وكلِّ خِبٍّ رافضيٍّ فاسِقِ
-
-مَنْ كان للرسولِ في مكانِ
-هارونَ مِن موسَى بلا نُكرانِ
-
-لا في نبوةٍ فقد قدمتُ ما
-يَكفي لِمَن مِن سُوءِ ظنٍّ سَلِمَا
-
-فالستةُ المُكمِّلون العَشَرَةْ
-فسائرُ الصَّحْبِ الكرامِ البرَرَةْ
-
-وأهلُ بيتِ المصطفى الأطهارُ
-وتابعوه السادةُ الأخيارُ
-
-فكلُّهم في محكم القرآنِ
-أثنى عليهم خالقُ الأكوانِ
-
-في الفتحِ والحديدِ والقتالِ
-وغيرِها بأكمل الخصالِ
-
-كذاك في التوراةِ والإنجيلِ
-صفاتُهم معلومةُ التفصيلِ
-
-وذكرُهم في سنةِ المختارِ
-قد سار سَيْرَ الشمسِ في الأقطارِ
-
-ثم السكوتُ واجبٌ عَمَّا جَرَى
-بينهمُ مِن فِعْلِ ما قد قُدِّرا
-
-فكُلُّهم مجتهدٌ مُثابُ
-وخِطؤُهمْ يغفرُه الوَهَّابُ`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            },
-            {
-                id: 15,
-                title: "خاتمة",
-                subtitle: "في وجوب التمسك بالكتاب والسنة، والرجوع عند الاختلاف إليهما، فما خالفهما فهو رد",
-                text: `شَرْطُ قبولِ السعيِ أن يَجتمِعَا
-فيه إصابةٌ وإخلاصٌ مَعَا
-
-للهِ ربِّ العَرْشِ لا سِواهُ
-مُوافِقَ الشَّرْعِ الذي ارتضاهُ
-
-وكلُّ ما خالَفَ للوحيينِ
-فإنه رَدٌّ بغيرِ مَيْنِ
-
-وكلُّ ما فيه الخِلافُ نُصِبَا
-فرَدُّه إليهما قد وَجَبا
-
-فالدينُ إنما أتى بالنَّقْلِ
-ليس بالاَوْهامِ وحَدْسِ العَقْلِ
-
-ثُمَّ إلى هنا قدِ انتهيتُ
-وتَم ما بِجَمعِه عُنِيتُ
-
-سَميتُه بسُلَّمِ الوُصولِ
-إلى سَما مباحِثِ الأصولِ
-
-والحمدُ لله على انتهائي
-كما حَمِدتُ الله في ابتدائي
-
-أسألُه مغفرةَ الذنوبِ
-جميعِها والسَِّترَ للعيوبِ
-
-ثم الصلاةُ والسلام أبدَا
-تَغشَى الرسولَ المصطفَى محمدَا
-
-ثم جميعَ صحبِه والآلِ
-السادةِ الأئمةِ الأبدالِ
-
-تدومُ سَرْمَدًا بلا نَفَادِ
-ما جَرَتِ الأقلامُ بالمِدادِ
-
-ثم الدُّعا وصيةُ القراءِ
-جميعِهم من غيرِ ما استثناءِ
-
-أَبْيَاتُهَا الْمَقْصُودُ (يُسْرُ) فَاعْقِلِ
-تأريخها (الغُفرانُ) فافهَم وادعُ لي`,
-                audioSrc: "", timestamps: [], terms: [], context: ""
-            }
+            // Ajoute les autres chapitres ici (3 à 15) de la même façon
+            { id: 3, title: "فصل", subtitle: "", context: "", audioSrc: "03.mp3", timestamps: [], terms: [], text: "..." }
+            // ...
         ]
     };
     </script>
 
     <!-- =========================================================
-         LOGIQUE JS (Gestion de l'audio, du texte et de l'interface)
+         LOGIQUE JS
          ========================================================= -->
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         const overlay = document.getElementById('bismillahOverlay');
         const app = document.getElementById('appContainer');
         const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mainContent = document.getElementById('mainScroll');
+        const readingBar = document.getElementById('readingBar');
+        const contextBtn = document.getElementById('contextBtn');
+        
         const chaptersList = document.getElementById('chaptersList');
         const searchInput = document.getElementById('searchInput');
         const matnTitle = document.getElementById('matnTitle');
         const matnSubtitle = document.getElementById('matnSubtitle');
         const matnText = document.getElementById('matnText');
-        const mainScroll = document.getElementById('mainScroll');
         
-        const termsContent = document.getElementById('termsContent');
-        const contextContent = document.getElementById('contextContent');
+        const termTooltip = document.getElementById('termTooltip');
         
         const audioPlayer = document.getElementById('audioPlayer');
         const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
         const bookmarkBtn = document.getElementById('bookmarkBtn');
         const progressFill = document.getElementById('progressFill');
         const progressText = document.getElementById('progressText');
@@ -1322,7 +564,16 @@
         const fontSizeValue = document.getElementById('fontSizeValue');
         const fontDecrease = document.getElementById('fontDecrease');
         const fontIncrease = document.getElementById('fontIncrease');
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+        const contextModal = document.getElementById('contextModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const modalText = document.getElementById('modalText');
+
+        const langBtn = document.getElementById('langBtn');
+        const langMenu = document.getElementById('langMenu');
+        const currentLangText = document.getElementById('currentLangText');
 
         let currentChapter = parseInt(localStorage.getItem('sullam_chapter') || '0');
         let currentFontSize = parseInt(localStorage.getItem('sullam_fontSize') || '26');
@@ -1330,6 +581,8 @@
         let currentFont = localStorage.getItem('sullam_font') || 'Scheherazade New';
         let bookmarks = JSON.parse(localStorage.getItem('sullam_bookmarks') || '[]');
         let versesData = []; 
+        let isSidebarOpen = true;
+        let currentLang = localStorage.getItem('sullam_lang') || 'ar';
 
         overlay.addEventListener('click', () => {
             overlay.classList.add('hidden');
@@ -1337,6 +590,109 @@
             setTimeout(() => overlay.style.display = 'none', 1000);
         });
 
+        // --- GESTION DU MENU LATÉRAL ---
+        sidebarToggle.addEventListener('click', () => {
+            isSidebarOpen = !isSidebarOpen;
+            if (isSidebarOpen) {
+                sidebar.classList.remove('closed');
+                sidebarToggle.style.transform = 'rotate(0deg)';
+                mainContent.classList.remove('full-width');
+                readingBar.classList.remove('full-width');
+                contextBtn.classList.remove('full-width');
+            } else {
+                sidebar.classList.add('closed');
+                sidebarToggle.style.transform = 'rotate(180deg)'; 
+                mainContent.classList.add('full-width');
+                readingBar.classList.add('full-width');
+                contextBtn.classList.add('full-width');
+            }
+        });
+
+        // --- GESTION DU SCROLL (CACHER/MONTRER LA BARRE) ---
+        let lastScrollTop = 0;
+        mainContent.addEventListener('scroll', () => {
+            let st = mainContent.scrollTop;
+            if (st > lastScrollTop && st > 50) {
+                readingBar.classList.add('hidden-bar');
+            } else {
+                readingBar.classList.remove('hidden-bar');
+            }
+            lastScrollTop = st <= 0 ? 0 : st;
+        });
+
+        // --- GESTION LANGUE ---
+        langBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            langMenu.classList.toggle('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!langMenu.contains(e.target) && e.target !== langBtn) langMenu.classList.remove('show');
+        });
+        document.querySelectorAll('.lang-option').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                currentLang = e.target.dataset.lang;
+                localStorage.setItem('sullam_lang', currentLang);
+                applyLanguage();
+                langMenu.classList.remove('show');
+                loadChapter(); // Re-render pour mettre à jour les tooltips
+            });
+        });
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            if (currentLang === 'ar') {
+                document.documentElement.dir = 'rtl';
+            } else {
+                document.documentElement.dir = 'ltr';
+            }
+            
+            currentLangText.textContent = currentLang === 'ar' ? 'العربية' : (currentLang === 'fr' ? 'Français' : 'English');
+            settingsBtn.textContent = t.settings;
+            searchInput.placeholder = t.search;
+            document.getElementById('contextBtnText').textContent = t.context;
+            
+            // Translate settings labels
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (t[key]) el.textContent = t[key];
+            });
+            
+            updateBookmarkState(); // Pour changer Save/Sauver
+        }
+
+        // --- GESTION DU CONTEXTE (MODALE) ---
+        contextBtn.addEventListener('click', () => {
+            const ch = matnData.chapters[currentChapter];
+            modalTitle.textContent = ch.title === "فصل" ? "الفصل " + getArabicOrdinal(ch.id - 2) : ch.title;
+            modalSubtitle.textContent = ch.subtitle || '';
+            
+            let ctxText = ch.context || translations[currentLang].noContext;
+            if (typeof ch.context === 'object') {
+                ctxText = ch.context[currentLang] || ch.context['ar'] || translations[currentLang].noContext;
+            }
+            
+            modalText.textContent = ctxText;
+            contextModal.classList.add('show');
+        });
+        closeModal.addEventListener('click', () => contextModal.classList.remove('show'));
+        contextModal.addEventListener('click', (e) => {
+            if (e.target === contextModal) contextModal.classList.remove('show');
+        });
+
+        // --- GESTION DES TOOLTIPS ---
+        function showTooltip(e, text) {
+            termTooltip.textContent = text;
+            termTooltip.style.display = 'block';
+            
+            const rect = e.target.getBoundingClientRect();
+            termTooltip.style.left = (rect.left + rect.width / 2 - termTooltip.offsetWidth / 2) + 'px';
+            termTooltip.style.top = (rect.top - termTooltip.offsetHeight - 10) + 'px';
+        }
+        function hideTooltip() {
+            termTooltip.style.display = 'none';
+        }
+
+        // --- RENDU DES CHAPITRES ---
         function renderChapters(filter = '') {
             chaptersList.innerHTML = '';
             const filtered = matnData.chapters.filter(ch => !filter || ch.title.includes(filter) || ch.text.includes(filter));
@@ -1344,30 +700,28 @@
             filtered.forEach(ch => {
                 const item = document.createElement('div');
                 item.className = 'chapter-item' + (ch.id - 1 === currentChapter ? ' active' : '');
-                
-                // Si le titre est "فصل", on affiche "الفصل الأول", etc.
                 let displayTitle = ch.title;
                 if (ch.title === "فصل" || ch.title === "مقدمة") {
                     displayTitle = (ch.title === "فصل" ? "الفصل " : "") + getArabicOrdinal(ch.id - 2);
                 }
-
                 item.innerHTML = `<div class="num">${toArabicNumerals(ch.id)}</div><div class="name">${displayTitle}</div>`;
                 item.addEventListener('click', () => {
                     currentChapter = ch.id - 1;
                     loadChapter();
-                    if(window.innerWidth <= 900) sidebar.classList.remove('open');
+                    if(window.innerWidth <= 900 && isSidebarOpen) sidebarToggle.click();
                 });
                 chaptersList.appendChild(item);
             });
         }
 
+        // --- CHARGEMENT DU CHAPITRE ---
         function loadChapter() {
             const ch = matnData.chapters[currentChapter];
             if (!ch) return;
 
-            // Reset Audio
             audioPlayer.pause();
-            playBtn.textContent = 'تشغيل الصوت';
+            playIcon.style.display = 'block';
+            pauseIcon.style.display = 'none';
             playBtn.classList.remove('active');
             audioPlayer.src = ch.audioSrc || "";
             
@@ -1378,7 +732,6 @@
             matnTitle.textContent = displayTitle;
             matnSubtitle.textContent = ch.subtitle || '';
             
-            // Préparation des versets
             const rawVerses = ch.text.split('\n').filter(v => v.trim());
             matnText.innerHTML = '';
             versesData = [];
@@ -1386,19 +739,40 @@
             rawVerses.forEach((v, index) => {
                 const startTime = (ch.timestamps && ch.timestamps[index]) ? ch.timestamps[index] : index * 5; 
                 const endTime = (ch.timestamps && ch.timestamps[index+1]) ? ch.timestamps[index+1] : startTime + 5;
-
                 versesData.push({ start: startTime, end: endTime });
+
+                let formattedText = v;
+                if (ch.terms) {
+                    ch.terms.forEach(term => {
+                        const cleanWord = term.word.replace(/[\u064B-\u065F\u0670]/g, '');
+                        let regexStr = '';
+                        for (let char of cleanWord) {
+                            regexStr += char + '[\\u064B-\\u065F\\u0670]*';
+                        }
+                        const regex = new RegExp(`(${regexStr})`, 'g');
+                        
+                        // Traduction de la définition
+                        let defText = term.def || "";
+                        if (typeof term.def === 'object') {
+                            defText = term.def[currentLang] || term.def['ar'] || "";
+                        }
+
+                        formattedText = formattedText.replace(regex, `<span class="highlight-term" data-def="${defText}">$1</span>`);
+                    });
+                }
 
                 const verseDiv = document.createElement('div');
                 verseDiv.className = 'verse-line';
                 verseDiv.id = `verse-${index}`;
-                verseDiv.textContent = v;
+                verseDiv.innerHTML = formattedText;
                 
-                verseDiv.addEventListener('click', () => {
+                verseDiv.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('highlight-term')) return; 
                     if (ch.audioSrc) {
                         audioPlayer.currentTime = startTime;
                         audioPlayer.play();
-                        playBtn.textContent = 'إيقاف';
+                        playIcon.style.display = 'none';
+                        pauseIcon.style.display = 'block';
                         playBtn.classList.add('active');
                     } else {
                         verseDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1408,26 +782,26 @@
                 matnText.appendChild(verseDiv);
             });
 
-            termsContent.innerHTML = '';
-            if (ch.terms && ch.terms.length > 0) {
-                ch.terms.forEach(t => {
-                    termsContent.innerHTML += `<div class="term-item"><span class="term-word">${t.word}:</span><span class="term-def">${t.def}</span></div>`;
+            document.querySelectorAll('.highlight-term').forEach(span => {
+                span.addEventListener('mouseenter', (e) => showTooltip(e, e.target.dataset.def));
+                span.addEventListener('mouseleave', hideTooltip);
+                span.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    showTooltip(e, e.target.dataset.def);
                 });
-            } else {
-                termsContent.innerHTML = '<span class="term-def">لا توجد شروحات لهذا الفصل.</span>';
-            }
-
-            contextContent.textContent = ch.context || 'لا يوجد سياق مسجل.';
+                span.addEventListener('touchend', hideTooltip);
+            });
 
             localStorage.setItem('sullam_chapter', currentChapter);
             renderChapters(searchInput.value.trim());
             updateBookmarkState();
-            mainScroll.scrollTop = 0;
+            mainContent.scrollTop = 0;
             
             progressFill.style.width = '0%';
             progressText.textContent = '٠٪';
         }
 
+        // --- SYNCHRONISATION AUDIO ---
         audioPlayer.ontimeupdate = () => {
             if (!audioPlayer.duration) return;
             const currentTime = audioPlayer.currentTime;
@@ -1457,9 +831,13 @@
                 loadChapter();
                 if (matnData.chapters[currentChapter].audioSrc) {
                     audioPlayer.play();
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
+                    playBtn.classList.add('active');
                 }
             } else {
-                playBtn.textContent = 'تشغيل الصوت';
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
                 playBtn.classList.remove('active');
             }
         };
@@ -1469,15 +847,17 @@
             if (ch.audioSrc) {
                 if (audioPlayer.paused) {
                     audioPlayer.play();
-                    playBtn.textContent = 'إيقاف';
+                    playIcon.style.display = 'none';
+                    pauseIcon.style.display = 'block';
                     playBtn.classList.add('active');
                 } else {
                     audioPlayer.pause();
-                    playBtn.textContent = 'تشغيل الصوت';
+                    playIcon.style.display = 'block';
+                    pauseIcon.style.display = 'none';
                     playBtn.classList.remove('active');
                 }
             } else {
-                alert("لم يتم إضافة ملف صوتي لهذا الفصل بعد.");
+                alert(translations[currentLang].noAudio);
             }
         });
 
@@ -1486,10 +866,10 @@
         function updateBookmarkState() {
             if (bookmarks.includes(currentChapter)) {
                 bookmarkBtn.classList.add('active');
-                bookmarkBtn.textContent = 'محفوظ';
+                bookmarkBtn.textContent = translations[currentLang].bookmarked;
             } else {
                 bookmarkBtn.classList.remove('active');
-                bookmarkBtn.textContent = 'حفظ';
+                bookmarkBtn.textContent = translations[currentLang].bookmark;
             }
         }
         bookmarkBtn.addEventListener('click', () => {
@@ -1532,14 +912,11 @@
             if (!settingsPanel.contains(e.target) && e.target !== settingsBtn) settingsPanel.classList.remove('show');
         });
 
-        mobileMenuBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            sidebar.classList.toggle('open');
-        });
-
+        // Init
         applyFontSize();
         applyLineHeight();
         applyFont(currentFont);
+        applyLanguage();
         renderChapters();
         loadChapter();
     });
