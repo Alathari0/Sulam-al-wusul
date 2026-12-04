@@ -53,10 +53,10 @@
             opacity: 0.2; animation: rotate 30s linear infinite reverse;
         }
         @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .bismillah-text { font-family: 'Scheherazade New', serif; font-size: 4.5rem; color: var(--accent-teal); z-index: 1; text-align: center; }
-        .bismillah-subtitle { font-family: 'Aref Ruqaa', serif; font-size: 1.6rem; color: var(--accent-red); margin-top: 20px; z-index: 1; }
-        .bismillah-hint { position: absolute; bottom: 50px; font-family: 'Cairo', sans-serif; font-size: 1rem; color: var(--text-secondary); animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+        
+        .bismillah-text { font-family: 'Scheherazade New', serif; font-size: 3.5rem; color: var(--accent-teal); z-index: 1; text-align: center; }
+        .bismillah-subtitle { font-family: 'Aref Ruqaa', serif; font-size: 2.5rem; color: var(--accent-red); margin-top: 20px; z-index: 1; text-align: center; }
+        
         .bismillah-overlay.hidden { opacity: 0; pointer-events: none; }
 
         /* ===== LAYOUT ===== */
@@ -73,25 +73,28 @@
         }
         .header-title { font-family: 'Aref Ruqaa', serif; font-size: 1.8rem; color: var(--accent-red); }
 
+        /* ===== BOUTON MENU FLOTTANT ===== */
+        .sidebar-toggle {
+            position: fixed; top: 85px; right: 20px;
+            width: 40px; height: 40px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--accent-teal); z-index: 120; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            transition: right 0.3s ease, transform 0.3s ease;
+        }
+        .sidebar-toggle.open { right: calc(var(--sidebar-width) + 20px); }
+        .sidebar-toggle svg { transition: transform 0.3s; }
+        .sidebar-toggle.open svg { transform: rotate(180deg); }
+
         /* ===== MENU LATÉRAL (SIDEBAR) ===== */
         .sidebar {
             position: fixed; top: 70px; right: 0; bottom: 0; width: var(--sidebar-width);
             background: var(--bg-card); border-left: 1px solid var(--border-color);
-            display: flex; flex-direction: column; z-index: 110; /* Au-dessus de la barre inférieure */
+            display: flex; flex-direction: column; z-index: 110;
             box-shadow: -5px 0 20px var(--shadow);
             transition: transform 0.3s ease;
         }
         .sidebar.closed { transform: translateX(100%); }
-        
-        .sidebar-toggle {
-            position: absolute; top: 15px; left: -20px;
-            width: 40px; height: 40px; background: var(--bg-card);
-            border: 1px solid var(--border-color); border-right: none;
-            border-radius: 20px 0 0 20px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: var(--accent-teal); z-index: 115; box-shadow: -5px 0 10px rgba(0,0,0,0.05);
-            transition: transform 0.3s ease;
-        }
         
         .sidebar-header { padding: 15px; border-bottom: 1px solid var(--border-color); }
         .search-box input {
@@ -100,6 +103,7 @@
             background: white; transition: 0.3s;
         }
         .search-box input:focus { outline: none; border-color: var(--accent-teal); }
+        
         .chapters-list { flex: 1; overflow-y: auto; padding: 10px; }
         .chapter-item {
             padding: 10px 15px; margin: 5px 0; border-radius: 8px; cursor: pointer;
@@ -116,24 +120,47 @@
         .chapter-item.active .num { background: var(--accent-gold); color: white; }
         .chapter-item .name { font-size: 0.95rem; font-weight: 600; }
 
-        /* Language Selector */
-        .sidebar-footer {
-            padding: 15px; border-top: 1px solid var(--border-color);
-            display: flex; justify-content: flex-end;
+        /* ===== PANNEAU DE DÉFINITION (SIDEBAR) ===== */
+        .sidebar-definition {
+            display: none; padding: 15px; background: white;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
         }
-        .lang-btn {
-            display: flex; align-items: center; gap: 8px;
+        .sidebar-definition.show { display: block; animation: slideUp 0.2s ease; }
+        
+        /* ===== BAS DE LA SIDEBAR (CONTEXTE, LANGUE, PARAMÈTRES) ===== */
+        .sidebar-bottom {
+            padding: 10px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .context-btn-sidebar {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 10px; border: 1px solid var(--accent-red);
+            color: var(--accent-red); background: white; border-radius: 8px;
+            font-family: 'Cairo', sans-serif; font-weight: bold; cursor: pointer;
+            transition: 0.2s;
+        }
+        .context-btn-sidebar:hover { background: var(--accent-red); color: white; }
+        
+        .sidebar-footer {
+            display: flex; justify-content: space-between; gap: 10px;
+        }
+        .lang-btn, .settings-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center;
             background: white; border: 1px solid var(--border-color);
-            padding: 8px 12px; border-radius: 8px; cursor: pointer;
-            font-family: 'Cairo', sans-serif; font-size: 0.9rem; font-weight: 600;
+            padding: 10px; border-radius: 8px; cursor: pointer;
             color: var(--text-primary); transition: 0.2s;
         }
-        .lang-btn:hover { border-color: var(--accent-gold); background: var(--bg-primary); }
+        .lang-btn:hover, .settings-btn:hover { border-color: var(--accent-gold); background: var(--bg-primary); }
+        
         .lang-menu {
             position: absolute; bottom: 60px; right: 15px;
             background: white; border: 1px solid var(--border-color);
             border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            display: none; flex-direction: column; overflow: hidden; z-index: 120;
+            display: none; flex-direction: column; overflow: hidden; z-index: 140;
         }
         .lang-menu.show { display: flex; }
         .lang-option {
@@ -181,46 +208,43 @@
             border-color: var(--accent-gold);
         }
 
-        /* ===== MOTS SURVOLÉS (TOOLTIP) ===== */
+        /* ===== MOTS SURVOLÉS ===== */
         .highlight-term {
             border-bottom: 2px dotted var(--accent-gold);
-            cursor: help; color: var(--accent-red); font-weight: bold;
+            cursor: pointer; color: var(--accent-red); font-weight: bold;
             transition: all 0.2s;
         }
         .highlight-term:hover { background: rgba(194, 167, 111, 0.2); }
-        
-        #termTooltip {
-            position: fixed; background: var(--accent-teal); color: white;
-            padding: 10px 15px; border-radius: 8px; font-family: 'Cairo', sans-serif;
-            font-size: 0.9rem; max-width: 250px; z-index: 1000;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            display: none; pointer-events: none; line-height: 1.5;
-            border: 1px solid var(--accent-gold);
-        }
-        #termTooltip::after {
-            content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
-            border-width: 6px 6px 0; border-style: solid; border-color: var(--accent-teal) transparent transparent;
-        }
 
-        /* ===== BOUTONS FLOTTANTS ===== */
-        .context-btn {
-            position: fixed; bottom: calc(var(--bottom-bar-height) + 20px); right: calc(var(--sidebar-width) + 20px);
-            height: 44px; padding: 0 20px; background: var(--bg-card);
-            border: 1px solid var(--accent-red); color: var(--accent-red);
-            border-radius: 22px; cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: bold;
-            box-shadow: 0 4px 10px var(--shadow); z-index: 85; transition: 0.3s;
-            display: flex; align-items: center; gap: 8px;
+        /* ===== FENÊTRE D'EXPLICATION FLOTTANTE ===== */
+        .floating-def-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 2000; display: none;
+            backdrop-filter: blur(2px);
         }
-        .context-btn:hover { background: var(--accent-red); color: white; }
-        .context-btn.full-width { right: 20px; }
+        .floating-def-overlay.show { display: block; }
+        .floating-def-box {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--accent-teal); color: white; padding: 25px; border-radius: 12px;
+            z-index: 2001; display: none; max-width: 80%; width: 320px; text-align: center;
+            font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 2px solid var(--accent-gold);
+        }
+        .floating-def-box.show { display: block; }
 
-        .settings-btn {
-            position: fixed; bottom: 20px; left: 20px; height: 40px; padding: 0 20px;
-            border: 1px solid var(--border-color); background: white; border-radius: 20px;
-            cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 600;
-            box-shadow: 0 4px 10px var(--shadow); z-index: 100;
+        /* ===== PARAMÈTRES ===== */
+        .settings-panel {
+            position: fixed; bottom: 80px; right: 20px; width: 280px;
+            background: var(--bg-card); border-radius: 12px; padding: 20px;
+            border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none; z-index: 130;
         }
-        .settings-btn:hover { border-color: var(--accent-gold); }
+        .settings-panel.show { display: block; animation: slideUp 0.3s ease; }
+        .setting-group { margin-bottom: 15px; }
+        .setting-label { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 8px; font-weight: 600; }
+        .setting-select { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-family: 'Cairo', sans-serif; }
+        input[type="range"] { width: 100%; accent-color: var(--accent-teal); }
+        .font-btn { width: 36px; height: 36px; border: 1px solid var(--border-color); background: white; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .font-btn:hover { background: var(--bg-primary); }
 
         /* ===== MODALE CONTEXTE ===== */
         .modal-overlay {
@@ -272,36 +296,19 @@
             border-radius: 50%;
         }
         
-        .progress-container { flex: 1; max-width: 300px; display: flex; align-items: center; gap: 10px; }
+        .progress-container { flex: 1; max-width: 600px; display: flex; align-items: center; gap: 10px; }
         .progress-bar { flex: 1; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden; position: relative; }
         .progress-fill { height: 100%; background: var(--accent-gold); width: 0%; transition: 0.1s linear; }
         .progress-text { font-family: 'Cairo', sans-serif; font-size: 0.8rem; color: var(--text-secondary); min-width: 40px; }
-
-        .font-controls { display: flex; gap: 5px; }
-        .font-btn { width: 36px; height: 36px; border: 1px solid var(--border-color); background: white; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .font-btn:hover { background: var(--bg-primary); }
-
-        /* ===== PARAMÈTRES ===== */
-        .settings-panel {
-            position: fixed; bottom: 70px; left: 20px; width: 280px;
-            background: var(--bg-card); border-radius: 12px; padding: 20px;
-            border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            display: none; z-index: 100;
-        }
-        .settings-panel.show { display: block; animation: slideUp 0.3s ease; }
-        .setting-group { margin-bottom: 15px; }
-        .setting-label { font-family: 'Cairo', sans-serif; font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 8px; font-weight: 600; }
-        .setting-select { width: 100%; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; font-family: 'Cairo', sans-serif; }
-        input[type="range"] { width: 100%; accent-color: var(--accent-teal); }
 
         /* ===== RESPONSIVE ===== */
         @media (max-width: 900px) {
             :root { --sidebar-width: 0px; }
             .sidebar { transform: translateX(100%); width: 280px; }
             .sidebar.open { transform: translateX(0); }
+            .sidebar-toggle.open { right: 300px; }
             .main-content { right: 0; }
             .reading-bar { right: 0; }
-            .context-btn { right: 20px; }
             .header-title { font-size: 1.4rem; }
             .text-container { padding: 20px; }
         }
@@ -310,12 +317,11 @@
 <body>
 
     <audio id="audioPlayer"></audio>
-    <div id="termTooltip"></div>
 
+    <!-- Écran d'accueil -->
     <div class="bismillah-overlay" id="bismillahOverlay">
         <div class="bismillah-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-        <div class="bismillah-subtitle">سُلَّم الْوُصُولِ إِلَىٰ عِلْمِ الْأُصُولِ</div>
-        <div class="bismillah-hint">Cliquez pour commencer</div>
+        <div class="bismillah-subtitle">منظمة سلم الوصول إلى علم الأصول</div>
     </div>
 
     <div class="app-container" id="appContainer">
@@ -324,12 +330,13 @@
             <h1 class="header-title">سُلَّم الْوُصُولِ</h1>
         </header>
 
+        <button class="sidebar-toggle open" id="sidebarToggle" title="إخفاء/إظهار القائمة">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+
         <aside class="sidebar" id="sidebar">
-            <button class="sidebar-toggle" id="sidebarToggle" title="إخفاء/إظهار القائمة">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-            </button>
             <div class="sidebar-header">
                 <div class="search-box">
                     <input type="text" id="searchInput" placeholder="ابحث في النص...">
@@ -337,21 +344,46 @@
             </div>
             <div class="chapters-list" id="chaptersList"></div>
             
-            <!-- Language Footer -->
-            <div class="sidebar-footer">
-                <button class="lang-btn" id="langBtn">
+            <!-- Définition dans la sidebar -->
+            <div class="sidebar-definition" id="sidebarDefinition">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-family:'Cairo'; font-weight:bold; color:var(--accent-teal);">شرح المفردة</span>
+                    <button id="closeSidebarDef" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">&times;</button>
+                </div>
+                <div id="sidebarDefText" style="font-family:'Cairo'; font-size:0.9rem; line-height:1.5; color:var(--text-primary);"></div>
+            </div>
+
+            <!-- Boutons du bas -->
+            <div class="sidebar-bottom">
+                <button class="context-btn-sidebar" id="contextBtn">
                     <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
                         <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
                     </svg>
-                    <span id="currentLangText">العربية</span>
+                    <span id="contextBtnText">السياق</span>
                 </button>
-                <div class="lang-menu" id="langMenu">
-                    <div class="lang-option" data-lang="ar">العربية</div>
-                    <div class="lang-option" data-lang="fr">Français</div>
-                    <div class="lang-option" data-lang="en">English</div>
+                <div class="sidebar-footer">
+                    <button class="lang-btn" id="langBtn" title="اللغة">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                    </button>
+                    <button class="settings-btn" id="settingsBtn" title="الإعدادات">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                        </svg>
+                    </button>
                 </div>
+            </div>
+
+            <div class="lang-menu" id="langMenu">
+                <div class="lang-option" data-lang="ar">العربية</div>
+                <div class="lang-option" data-lang="fr">Français</div>
+                <div class="lang-option" data-lang="en">English</div>
             </div>
         </aside>
 
@@ -365,17 +397,7 @@
             </div>
         </main>
 
-        <button class="context-btn" id="contextBtn">
-            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <span id="contextBtnText">السياق</span>
-        </button>
-
         <div class="reading-bar" id="readingBar">
-            <!-- Play/Pause Button -->
             <button class="control-btn play-btn-icon" id="playBtn">
                 <svg id="playIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <polygon points="5 3 19 12 5 21 5 3"></polygon>
@@ -390,14 +412,9 @@
                 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
                 <span class="progress-text" id="progressText">٠٪</span>
             </div>
-            <div class="font-controls">
-                <button class="font-btn" id="fontDecrease">A-</button>
-                <button class="font-btn" id="fontIncrease">A+</button>
-            </div>
-            <button class="control-btn" id="bookmarkBtn">حفظ</button>
         </div>
 
-        <button class="settings-btn" id="settingsBtn">الإعدادات</button>
+        <!-- Panneau Paramètres -->
         <div class="settings-panel" id="settingsPanel">
             <div class="setting-group">
                 <label class="setting-label" data-i18n="fontType">نوع الخط</label>
@@ -410,7 +427,11 @@
             </div>
             <div class="setting-group">
                 <label class="setting-label"><span data-i18n="fontSize">حجم الخط</span>: <span id="fontSizeValue">٢٦</span>px</label>
-                <input type="range" min="18" max="40" value="26" id="fontSizeSlider">
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button class="font-btn" id="fontDecrease" style="flex-shrink:0;">A-</button>
+                    <input type="range" min="18" max="40" value="26" id="fontSizeSlider" style="flex:1;">
+                    <button class="font-btn" id="fontIncrease" style="flex-shrink:0;">A+</button>
+                </div>
             </div>
             <div class="setting-group">
                 <label class="setting-label" data-i18n="lineHeight">تباعد الأسطر</label>
@@ -418,6 +439,7 @@
             </div>
         </div>
 
+        <!-- Modale Contexte -->
         <div class="modal-overlay" id="contextModal">
             <div class="modal-content">
                 <button class="modal-close" id="closeModal">&times;</button>
@@ -425,6 +447,13 @@
                 <div class="modal-subtitle" id="modalSubtitle"></div>
                 <div class="modal-text" id="modalText"></div>
             </div>
+        </div>
+
+        <!-- Fenêtre d'explication flottante -->
+        <div class="floating-def-overlay" id="floatingDefOverlay"></div>
+        <div class="floating-def-box" id="floatingDefBox">
+            <div id="floatingDefText"></div>
+            <button id="closeFloatingDef" style="margin-top:15px; padding:8px 20px; border:none; background:var(--accent-gold); color:white; border-radius:15px; cursor:pointer; font-family:'Cairo';">إغلاق</button>
         </div>
 
     </div>
@@ -440,8 +469,6 @@
             fontSize: "حجم الخط",
             lineHeight: "تباعد الأسطر",
             context: "السياق",
-            bookmark: "حفظ",
-            bookmarked: "محفوظ",
             search: "ابحث في النص...",
             noContext: "لا يوجد سياق مسجل.",
             noAudio: "لم يتم إضافة ملف صوتي لهذا الفصل بعد."
@@ -452,8 +479,6 @@
             fontSize: "Taille",
             lineHeight: "Interligne",
             context: "Contexte",
-            bookmark: "Sauver",
-            bookmarked: "Sauvegardé",
             search: "Rechercher...",
             noContext: "Aucun contexte enregistré.",
             noAudio: "Aucun audio ajouté pour ce chapitre."
@@ -464,8 +489,6 @@
             fontSize: "Font Size",
             lineHeight: "Line Height",
             context: "Context",
-            bookmark: "Save",
-            bookmarked: "Saved",
             search: "Search...",
             noContext: "No context recorded.",
             noAudio: "No audio added for this chapter yet."
@@ -490,8 +513,8 @@
         chapters: [
             {
                 id: 1,
-                title: "المقدمة",
-                subtitle: "مقدمة المنظومة",
+                title: "بسم الله الرحمن الرحيم",
+                subtitle: "",
                 context: { 
                     ar: "افتتح الناظم رحمه الله منظومته بالبسملة والحمدلة والصلاة على النبي ﷺ، ثم ذكر سبب نظم هذا المتن وهو طلب بعض إخوانه أن ينظم لهم متنًا في أصول الدين، فاستعان بالله على ذلك.", 
                     fr: "L'auteur a commencé par la Basmala, les louanges et la prière sur le Prophète, puis a mentionné la raison de composer ce texte.", 
@@ -634,7 +657,7 @@
     </script>
 
     <!-- =========================================================
-         LOGIQUE JS (Audio, Tooltip, Menu, Modale, Langue)
+         LOGIQUE JS
          ========================================================= -->
     <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -652,13 +675,10 @@
         const matnSubtitle = document.getElementById('matnSubtitle');
         const matnText = document.getElementById('matnText');
         
-        const termTooltip = document.getElementById('termTooltip');
-        
         const audioPlayer = document.getElementById('audioPlayer');
         const playBtn = document.getElementById('playBtn');
         const playIcon = document.getElementById('playIcon');
         const pauseIcon = document.getElementById('pauseIcon');
-        const bookmarkBtn = document.getElementById('bookmarkBtn');
         const progressFill = document.getElementById('progressFill');
         const progressText = document.getElementById('progressText');
         
@@ -679,13 +699,20 @@
 
         const langBtn = document.getElementById('langBtn');
         const langMenu = document.getElementById('langMenu');
-        const currentLangText = document.getElementById('currentLangText');
+
+        const floatingDefOverlay = document.getElementById('floatingDefOverlay');
+        const floatingDefBox = document.getElementById('floatingDefBox');
+        const floatingDefText = document.getElementById('floatingDefText');
+        const closeFloatingDef = document.getElementById('closeFloatingDef');
+        
+        const sidebarDefinition = document.getElementById('sidebarDefinition');
+        const sidebarDefText = document.getElementById('sidebarDefText');
+        const closeSidebarDef = document.getElementById('closeSidebarDef');
 
         let currentChapter = parseInt(localStorage.getItem('sullam_chapter') || '0');
         let currentFontSize = parseInt(localStorage.getItem('sullam_fontSize') || '26');
         let currentLineHeight = parseFloat(localStorage.getItem('sullam_lineHeight') || '2.6');
         let currentFont = localStorage.getItem('sullam_font') || 'Scheherazade New';
-        let bookmarks = JSON.parse(localStorage.getItem('sullam_bookmarks') || '[]');
         let versesData = []; 
         let isSidebarOpen = true;
         let currentLang = localStorage.getItem('sullam_lang') || 'ar';
@@ -701,16 +728,14 @@
             isSidebarOpen = !isSidebarOpen;
             if (isSidebarOpen) {
                 sidebar.classList.remove('closed');
-                sidebarToggle.style.transform = 'rotate(0deg)';
+                sidebarToggle.classList.add('open');
                 mainContent.classList.remove('full-width');
                 readingBar.classList.remove('full-width');
-                contextBtn.classList.remove('full-width');
             } else {
                 sidebar.classList.add('closed');
-                sidebarToggle.style.transform = 'rotate(180deg)'; 
+                sidebarToggle.classList.remove('open');
                 mainContent.classList.add('full-width');
                 readingBar.classList.add('full-width');
-                contextBtn.classList.add('full-width');
             }
         });
 
@@ -752,8 +777,7 @@
                 document.documentElement.dir = 'ltr';
             }
             
-            currentLangText.textContent = currentLang === 'ar' ? 'العربية' : (currentLang === 'fr' ? 'Français' : 'English');
-            settingsBtn.textContent = t.settings;
+            settingsBtn.title = t.settings;
             searchInput.placeholder = t.search;
             document.getElementById('contextBtnText').textContent = t.context;
             
@@ -761,8 +785,6 @@
                 const key = el.dataset.i18n;
                 if (t[key]) el.textContent = t[key];
             });
-            
-            updateBookmarkState(); 
         }
 
         // --- GESTION DU CONTEXTE (MODALE) ---
@@ -784,18 +806,23 @@
             if (e.target === contextModal) contextModal.classList.remove('show');
         });
 
-        // --- GESTION DES TOOLTIPS ---
-        function showTooltip(e, text) {
-            termTooltip.textContent = text;
-            termTooltip.style.display = 'block';
-            
-            const rect = e.target.getBoundingClientRect();
-            termTooltip.style.left = (rect.left + rect.width / 2 - termTooltip.offsetWidth / 2) + 'px';
-            termTooltip.style.top = (rect.top - termTooltip.offsetHeight - 10) + 'px';
-        }
-        function hideTooltip() {
-            termTooltip.style.display = 'none';
-        }
+        // --- GESTION DES DÉFINITIONS (CLIC) ---
+        closeFloatingDef.addEventListener('click', (e) => {
+            e.stopPropagation();
+            floatingDefOverlay.classList.remove('show');
+            floatingDefBox.classList.remove('show');
+        });
+        closeSidebarDef.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebarDefinition.classList.remove('show');
+        });
+        document.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('highlight-term') && !e.target.closest('.floating-def-box') && !e.target.closest('#sidebarDefinition')) {
+                floatingDefOverlay.classList.remove('show');
+                floatingDefBox.classList.remove('show');
+                sidebarDefinition.classList.remove('show');
+            }
+        });
 
         // --- RENDU DES CHAPITRES ---
         function renderChapters(filter = '') {
@@ -805,11 +832,14 @@
             filtered.forEach(ch => {
                 const item = document.createElement('div');
                 item.className = 'chapter-item' + (ch.id - 1 === currentChapter ? ' active' : '');
+                
+                let displayNum = ch.id < 3 ? '٠' : toArabicNumerals(ch.id - 2);
                 let displayTitle = ch.title;
-                if (ch.title === "فصل" || ch.title === "مقدمة") {
-                    displayTitle = (ch.title === "فصل" ? "الفصل " : "") + getArabicOrdinal(ch.id - 2);
+                if (ch.title === "فصل") {
+                    displayTitle = "الفصل " + getArabicOrdinal(ch.id - 2);
                 }
-                item.innerHTML = `<div class="num">${toArabicNumerals(ch.id)}</div><div class="name">${displayTitle}</div>`;
+
+                item.innerHTML = `<div class="num">${displayNum}</div><div class="name">${displayTitle}</div>`;
                 item.addEventListener('click', () => {
                     currentChapter = ch.id - 1;
                     loadChapter();
@@ -831,8 +861,8 @@
             audioPlayer.src = ch.audioSrc || "";
             
             let displayTitle = ch.title;
-            if (ch.title === "فصل" || ch.title === "مقدمة") {
-                displayTitle = (ch.title === "فصل" ? "الفصل " : "") + getArabicOrdinal(ch.id - 2);
+            if (ch.title === "فصل") {
+                displayTitle = "الفصل " + getArabicOrdinal(ch.id - 2);
             }
             matnTitle.textContent = displayTitle;
             matnSubtitle.textContent = ch.subtitle || '';
@@ -871,7 +901,22 @@
                 verseDiv.innerHTML = formattedText;
                 
                 verseDiv.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('highlight-term')) return; 
+                    if (e.target.classList.contains('highlight-term')) {
+                        e.stopPropagation();
+                        const defText = e.target.dataset.def;
+                        if (isSidebarOpen) {
+                            sidebarDefText.textContent = defText;
+                            sidebarDefinition.classList.add('show');
+                            floatingDefOverlay.classList.remove('show');
+                            floatingDefBox.classList.remove('show');
+                        } else {
+                            floatingDefText.textContent = defText;
+                            floatingDefOverlay.classList.add('show');
+                            floatingDefBox.classList.add('show');
+                            sidebarDefinition.classList.remove('show');
+                        }
+                        return; 
+                    }
                     if (ch.audioSrc) {
                         audioPlayer.currentTime = startTime;
                         audioPlayer.play();
@@ -886,19 +931,8 @@
                 matnText.appendChild(verseDiv);
             });
 
-            document.querySelectorAll('.highlight-term').forEach(span => {
-                span.addEventListener('mouseenter', (e) => showTooltip(e, e.target.dataset.def));
-                span.addEventListener('mouseleave', hideTooltip);
-                span.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    showTooltip(e, e.target.dataset.def);
-                });
-                span.addEventListener('touchend', hideTooltip);
-            });
-
             localStorage.setItem('sullam_chapter', currentChapter);
             renderChapters(searchInput.value.trim());
-            updateBookmarkState();
             mainContent.scrollTop = 0;
             
             progressFill.style.width = '0%';
@@ -967,23 +1001,6 @@
 
         searchInput.addEventListener('input', (e) => renderChapters(e.target.value.trim()));
 
-        function updateBookmarkState() {
-            if (bookmarks.includes(currentChapter)) {
-                bookmarkBtn.classList.add('active');
-                bookmarkBtn.textContent = translations[currentLang].bookmarked;
-            } else {
-                bookmarkBtn.classList.remove('active');
-                bookmarkBtn.textContent = translations[currentLang].bookmark;
-            }
-        }
-        bookmarkBtn.addEventListener('click', () => {
-            const idx = bookmarks.indexOf(currentChapter);
-            if (idx >= 0) bookmarks.splice(idx, 1);
-            else bookmarks.push(currentChapter);
-            localStorage.setItem('sullam_bookmarks', JSON.stringify(bookmarks));
-            updateBookmarkState();
-        });
-
         function applyFontSize() {
             document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
             fontSizeValue.textContent = toArabicNumerals(currentFontSize);
@@ -1027,3 +1044,4 @@
     </script>
 </body>
 </html>
+```
