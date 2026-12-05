@@ -66,7 +66,7 @@
 
         /* ===== BOUTON MENU FLOTTANT ===== */
         .sidebar-toggle {
-            position: fixed; top: 15px; right: 20px; /* Déplacé en haut car plus de header */
+            position: fixed; top: 15px; right: 20px;
             width: 40px; height: 40px; background: var(--bg-card);
             border: 1px solid var(--border-color); border-radius: 50%; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
@@ -79,7 +79,7 @@
 
         /* ===== MENU LATÉRAL (SIDEBAR) ===== */
         .sidebar {
-            position: fixed; top: 0; right: 0; bottom: 0; width: var(--sidebar-width); /* top: 0 car plus de header */
+            position: fixed; top: 0; right: 0; bottom: 0; width: var(--sidebar-width);
             background: var(--bg-card); border-left: 1px solid var(--border-color);
             display: flex; flex-direction: column; z-index: 110;
             box-shadow: -5px 0 20px var(--shadow);
@@ -95,7 +95,7 @@
             color: var(--accent-red);
             text-align: center;
             margin-bottom: 15px;
-            padding-right: 45px; /* Pour ne pas chevaucher le bouton toggle */
+            padding-right: 45px;
             padding-bottom: 10px;
             border-bottom: 1px dashed var(--border-color);
         }
@@ -131,7 +131,7 @@
         }
         .sidebar-definition.show { display: block; animation: slideUp 0.2s ease; }
         
-        /* ===== BAS DE LA SIDEBAR (CONTEXTE, LANGUE, PARAMÈTRES) ===== */
+        /* ===== BAS DE LA SIDEBAR ===== */
         .sidebar-bottom {
             padding: 10px;
             border-top: 1px solid var(--border-color);
@@ -148,9 +148,7 @@
         }
         .context-btn-sidebar:hover { background: var(--accent-red); color: white; }
         
-        .sidebar-footer {
-            display: flex; justify-content: space-between; gap: 10px;
-        }
+        .sidebar-footer { display: flex; justify-content: space-between; gap: 10px; }
         .lang-btn, .settings-btn {
             flex: 1; display: flex; align-items: center; justify-content: center;
             background: white; border: 1px solid var(--border-color);
@@ -176,7 +174,7 @@
 
         /* ===== TEXTE AU MILIEU ===== */
         .main-content {
-            position: absolute; top: 0; bottom: var(--bottom-bar-height); /* top: 0 */
+            position: absolute; top: 0; bottom: var(--bottom-bar-height);
             right: var(--sidebar-width); left: 0;
             overflow-y: auto; padding: 40px 20px;
             display: flex; justify-content: center;
@@ -320,7 +318,6 @@
 
     <audio id="audioPlayer"></audio>
 
-    <!-- Écran d'accueil -->
     <div class="bismillah-overlay" id="bismillahOverlay">
         <div class="bismillah-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
         <div class="bismillah-subtitle">منظمة سلم الوصول إلى علم الأصول</div>
@@ -343,7 +340,6 @@
             </div>
             <div class="chapters-list" id="chaptersList"></div>
             
-            <!-- Définition dans la sidebar -->
             <div class="sidebar-definition" id="sidebarDefinition">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                     <span style="font-family:'Cairo'; font-weight:bold; color:var(--accent-teal);">شرح المفردة</span>
@@ -352,7 +348,6 @@
                 <div id="sidebarDefText" style="font-family:'Cairo'; font-size:0.9rem; line-height:1.5; color:var(--text-primary);"></div>
             </div>
 
-            <!-- Boutons du bas -->
             <div class="sidebar-bottom">
                 <button class="context-btn-sidebar" id="contextBtn">
                     <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none">
@@ -413,7 +408,6 @@
             </div>
         </div>
 
-        <!-- Panneau Paramètres -->
         <div class="settings-panel" id="settingsPanel">
             <div class="setting-group">
                 <label class="setting-label" data-i18n="fontType">نوع الخط</label>
@@ -438,7 +432,6 @@
             </div>
         </div>
 
-        <!-- Modale Contexte -->
         <div class="modal-overlay" id="contextModal">
             <div class="modal-content">
                 <button class="modal-close" id="closeModal">&times;</button>
@@ -448,7 +441,6 @@
             </div>
         </div>
 
-        <!-- Fenêtre d'explication flottante -->
         <div class="floating-def-overlay" id="floatingDefOverlay"></div>
         <div class="floating-def-box" id="floatingDefBox">
             <div id="floatingDefText"></div>
@@ -459,24 +451,12 @@
 
     <script>
     const translations = {
-        ar: {
-            settings: "الإعدادات", fontType: "نوع الخط", fontSize: "حجم الخط", lineHeight: "تباعد الأسطر",
-            context: "السياق", search: "ابحث في النص...", noContext: "لا يوجد سياق مسجل.", noAudio: "لم يتم إضافة ملف صوتي بعد."
-        },
-        fr: {
-            settings: "Paramètres", fontType: "Police", fontSize: "Taille", lineHeight: "Interligne",
-            context: "Contexte", search: "Rechercher...", noContext: "Aucun contexte enregistré.", noAudio: "Aucun audio ajouté."
-        },
-        en: {
-            settings: "Settings", fontType: "Font", fontSize: "Font Size", lineHeight: "Line Height",
-            context: "Context", search: "Search...", noContext: "No context recorded.", noAudio: "No audio added."
-        }
+        ar: { settings: "الإعدادات", fontType: "نوع الخط", fontSize: "حجم الخط", lineHeight: "تباعد الأسطر", context: "السياق", search: "ابحث في النص...", noContext: "لا يوجد سياق مسجل.", noAudio: "لم يتم إضافة ملف صوتي بعد." },
+        fr: { settings: "Paramètres", fontType: "Police", fontSize: "Taille", lineHeight: "Interligne", context: "Contexte", search: "Rechercher...", noContext: "Aucun contexte enregistré.", noAudio: "Aucun audio ajouté." },
+        en: { settings: "Settings", fontType: "Font", fontSize: "Font Size", lineHeight: "Line Height", context: "Context", search: "Search...", noContext: "No context recorded.", noAudio: "No audio added." }
     };
     </script>
 
-    <!-- =========================================================
-         DONNÉES DU MATN (Lien Archive.org)
-         ========================================================= -->
     <script>
     function toArabicNumerals(num) {
         return String(num).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -489,7 +469,6 @@
 
     const SINGLE_AUDIO_SRC = "https://archive.org/download/sulam-al-wusul/Sulam_al-Wusul.mp3";
 
-    // Base de données des livres
     const booksDatabase = {
         "sullam": {
             titleAr: "سُلَّم الْوُصُولِ",
@@ -623,14 +602,11 @@
     };
     </script>
 
-    <!-- =========================================================
-         LOGIQUE JS (Audio Continu, Tooltip, Menu, Modale, Langue)
-         ========================================================= -->
     <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- 1. GESTION DE L'URL (?book=sullam) ---
         const urlParams = new URLSearchParams(window.location.search);
-        const bookId = urlParams.get('book') || 'sullam'; // 'sullam' par défaut
+        const bookId = urlParams.get('book') || 'sullam'; 
         const bookData = booksDatabase[bookId];
 
         if (!bookData) {
@@ -698,12 +674,28 @@
         let isSidebarOpen = true;
         let currentLang = localStorage.getItem('sullam_lang') || 'ar';
 
+        // ⚠️ DÉTECTION DU SCROLL MANUEL (Pour ne pas bloquer l'utilisateur)
+        let isUserScrolling = false;
+        let scrollTimeout;
+
+        function handleUserScroll() {
+            isUserScrolling = true;
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                isUserScrolling = false;
+            }, 3000); // L'utilisateur a 3 secondes de "liberté" après avoir scrollé
+        }
+
+        mainContent.addEventListener('wheel', handleUserScroll);
+        mainContent.addEventListener('touchmove', handleUserScroll);
+        mainContent.addEventListener('mousedown', handleUserScroll);
+
         // Mise à jour des titres
         document.title = `Lecture | ${bookData.titleAr}`;
         sidebarBookTitle.textContent = bookData.titleAr;
         audioPlayer.src = bookData.audioSrc;
 
-        // --- 4. CALCUL AUTOMATIQUE DES BORNES AUDIO DE CHAQUE CHAPITRE ---
+        // --- 4. CALCUL AUTOMATIQUE DES BORNES AUDIO ---
         (function computeBounds() {
             const chs = bookData.chapters;
             chs.forEach((ch, i) => {
@@ -939,9 +931,10 @@
 
             localStorage.setItem(`sullam_chapter_${bookId}`, currentChapter);
             renderChapters(searchInput.value.trim());
-            mainContent.scrollTop = 0;
             
+            // Remonter tout en haut à chaque changement de chapitre manuel
             if (!keepAudio) {
+                mainContent.scrollTo({ top: 0, behavior: 'smooth' });
                 progressFill.style.width = '0%';
                 progressText.textContent = '٠٪';
             }
@@ -973,7 +966,16 @@
                         if (!el.classList.contains('active-verse')) {
                             document.querySelectorAll('.verse-line').forEach(l => l.classList.remove('active-verse'));
                             el.classList.add('active-verse');
-                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            
+                            // ⚠️ Ne pas scroller si l'utilisateur est en train de lire manuellement
+                            if (!isUserScrolling) {
+                                if (index === 0) {
+                                    // Si c'est le premier verset, remonter tout en haut pour voir le titre
+                                    mainContent.scrollTo({ top: 0, behavior: 'smooth' });
+                                } else {
+                                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }
+                            }
                         }
                     } else {
                         el.classList.remove('active-verse');
