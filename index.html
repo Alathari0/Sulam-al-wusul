@@ -670,17 +670,6 @@
         let isSidebarOpen = true;
         let currentLang = localStorage.getItem('sullam_lang') || 'ar';
 
-        // ⚠️ GESTION DU SCROLL AUTOMATIQUE
-        let lastChapterSwitchTime = 0; // Timestamp du dernier changement de chapitre
-        let userScrollLockUntil = 0;   // Timestamp jusqu'auquel on ne scrolle plus (après scroll manuel)
-
-        function lockScrollForUser() {
-            userScrollLockUntil = Date.now() + 4000; // Verrouille pendant 4s
-        }
-        mainContent.addEventListener('wheel', lockScrollForUser, { passive: true });
-        mainContent.addEventListener('touchstart', lockScrollForUser, { passive: true });
-        mainContent.addEventListener('mousedown', lockScrollForUser);
-
         document.title = `Lecture | ${bookData.titleAr}`;
         sidebarBookTitle.textContent = bookData.titleAr;
         audioPlayer.src = bookData.audioSrc;
@@ -915,11 +904,8 @@
             localStorage.setItem(`sullam_chapter_${bookId}`, currentChapter);
             renderChapters(searchInput.value.trim());
             
-            // ⚠️ TOUJOURS remonter en haut (même quand keepAudio=true pour le changement auto)
-            // + enregistrer le timestamp pour éviter de re-scroller immédiatement
-            lastChapterSwitchTime = Date.now();
-            userScrollLockUntil = Date.now() + 2000; // Verrouille le scroll pendant 2s pour voir le titre
-            mainContent.scrollTop = 0; // Instantané, pas de smooth
+            // ⚠️ Remonter TOUJOURS en haut (que ce soit un clic manuel ou un changement auto)
+            mainContent.scrollTop = 0;
             
             if (!keepAudio) {
                 progressFill.style.width = '0%';
@@ -945,16 +931,7 @@
             progressFill.style.width = progress + '%';
             progressText.textContent = toArabicNumerals(Math.round(progress)) + '٪';
 
-            const now = Date.now();
-            const timeSinceSwitch = now - lastChapterSwitchTime;
-            const userLocked = now < userScrollLockUntil;
-            
-            // ⚠️ On ne scrolle QUE si :
-            // 1. Ce n'est pas le 1er verset (pour laisser le titre visible)
-            // 2. Le verrou utilisateur est expiré
-            // 3. On n'est pas juste après un changement de chapitre (< 2s)
-            const canScroll = !userLocked && timeSinceSwitch > 2000;
-
+            // ⚠️ Seulement le surlignage, pas de scroll automatique
             versesData.forEach((v, index) => {
                 const el = document.getElementById(`verse-${index}`);
                 if (el) {
@@ -962,11 +939,6 @@
                         if (!el.classList.contains('active-verse')) {
                             document.querySelectorAll('.verse-line').forEach(l => l.classList.remove('active-verse'));
                             el.classList.add('active-verse');
-                            
-                            // Scroll automatique SEULEMENT pour les versets après le 1er
-                            if (canScroll && index > 0) {
-                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            }
                         }
                     } else {
                         el.classList.remove('active-verse');
