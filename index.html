@@ -178,7 +178,6 @@
             right: var(--sidebar-width); left: 0;
             overflow-y: auto; padding: 40px 20px;
             display: flex; justify-content: center;
-            scroll-behavior: smooth;
             transition: right 0.3s ease;
         }
         .main-content.full-width { right: 0; }
@@ -604,7 +603,6 @@
 
     <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // --- 1. GESTION DE L'URL (?book=sullam) ---
         const urlParams = new URLSearchParams(window.location.search);
         const bookId = urlParams.get('book') || 'sullam'; 
         const bookData = booksDatabase[bookId];
@@ -614,7 +612,6 @@
             return;
         }
 
-        // --- 2. ELEMENTS DU DOM ---
         const overlay = document.getElementById('bismillahOverlay');
         const app = document.getElementById('appContainer');
         const sidebar = document.getElementById('sidebar');
@@ -665,7 +662,6 @@
         const sidebarDefText = document.getElementById('sidebarDefText');
         const closeSidebarDef = document.getElementById('closeSidebarDef');
 
-        // --- 3. VARIABLES D'ÉTAT ---
         let currentChapter = parseInt(localStorage.getItem(`sullam_chapter_${bookId}`) || '0');
         let currentFontSize = parseInt(localStorage.getItem('sullam_fontSize') || '26');
         let currentLineHeight = parseFloat(localStorage.getItem('sullam_lineHeight') || '2.6');
@@ -674,28 +670,21 @@
         let isSidebarOpen = true;
         let currentLang = localStorage.getItem('sullam_lang') || 'ar';
 
-        // ⚠️ DÉTECTION DU SCROLL MANUEL (Pour ne pas bloquer l'utilisateur)
-        let isUserScrolling = false;
-        let scrollTimeout;
+        // ⚠️ GESTION DU SCROLL AUTOMATIQUE
+        let lastChapterSwitchTime = 0; // Timestamp du dernier changement de chapitre
+        let userScrollLockUntil = 0;   // Timestamp jusqu'auquel on ne scrolle plus (après scroll manuel)
 
-        function handleUserScroll() {
-            isUserScrolling = true;
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                isUserScrolling = false;
-            }, 3000); // L'utilisateur a 3 secondes de "liberté" après avoir scrollé
+        function lockScrollForUser() {
+            userScrollLockUntil = Date.now() + 4000; // Verrouille pendant 4s
         }
+        mainContent.addEventListener('wheel', lockScrollForUser, { passive: true });
+        mainContent.addEventListener('touchstart', lockScrollForUser, { passive: true });
+        mainContent.addEventListener('mousedown', lockScrollForUser);
 
-        mainContent.addEventListener('wheel', handleUserScroll);
-        mainContent.addEventListener('touchmove', handleUserScroll);
-        mainContent.addEventListener('mousedown', handleUserScroll);
-
-        // Mise à jour des titres
         document.title = `Lecture | ${bookData.titleAr}`;
         sidebarBookTitle.textContent = bookData.titleAr;
         audioPlayer.src = bookData.audioSrc;
 
-        // --- 4. CALCUL AUTOMATIQUE DES BORNES AUDIO ---
         (function computeBounds() {
             const chs = bookData.chapters;
             chs.forEach((ch, i) => {
@@ -711,7 +700,6 @@
             });
         })();
 
-        // --- 5. INITIALISATION UI ---
         overlay.addEventListener('click', () => {
             overlay.classList.add('hidden');
             app.classList.add('active');
@@ -744,7 +732,6 @@
             lastScrollTop = st <= 0 ? 0 : st;
         });
 
-        // --- 6. LANGUE ---
         langBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             langMenu.classList.toggle('show');
@@ -780,7 +767,6 @@
             });
         }
 
-        // --- 7. CONTEXTE ---
         contextBtn.addEventListener('click', () => {
             const ch = bookData.chapters[currentChapter];
             modalTitle.textContent = ch.title === "فصل" ? "الفصل " + getArabicOrdinal(ch.id - 2) : ch.title;
@@ -799,7 +785,6 @@
             if (e.target === contextModal) contextModal.classList.remove('show');
         });
 
-        // --- 8. DÉFINITIONS ---
         closeFloatingDef.addEventListener('click', (e) => {
             e.stopPropagation();
             floatingDefOverlay.classList.remove('show');
@@ -817,7 +802,6 @@
             }
         });
 
-        // --- 9. RENDU DES CHAPITRES ---
         function renderChapters(filter = '') {
             chaptersList.innerHTML = '';
             const filtered = bookData.chapters.filter(ch => !filter || ch.title.includes(filter) || ch.text.includes(filter));
@@ -842,7 +826,6 @@
             });
         }
 
-        // --- 10. CHARGEMENT DU CHAPITRE ---
         function loadChapter(keepAudio = false) {
             const ch = bookData.chapters[currentChapter];
             if (!ch) return;
@@ -932,15 +915,18 @@
             localStorage.setItem(`sullam_chapter_${bookId}`, currentChapter);
             renderChapters(searchInput.value.trim());
             
-            // Remonter tout en haut à chaque changement de chapitre manuel
+            // ⚠️ TOUJOURS remonter en haut (même quand keepAudio=true pour le changement auto)
+            // + enregistrer le timestamp pour éviter de re-scroller immédiatement
+            lastChapterSwitchTime = Date.now();
+            userScrollLockUntil = Date.now() + 2000; // Verrouille le scroll pendant 2s pour voir le titre
+            mainContent.scrollTop = 0; // Instantané, pas de smooth
+            
             if (!keepAudio) {
-                mainContent.scrollTo({ top: 0, behavior: 'smooth' });
                 progressFill.style.width = '0%';
                 progressText.textContent = '٠٪';
             }
         }
 
-        // --- 11. SYNCHRONISATION AUDIO ---
         function syncChapterToTime() {
             const t = audioPlayer.currentTime;
             let idx = 0;
@@ -959,6 +945,16 @@
             progressFill.style.width = progress + '%';
             progressText.textContent = toArabicNumerals(Math.round(progress)) + '٪';
 
+            const now = Date.now();
+            const timeSinceSwitch = now - lastChapterSwitchTime;
+            const userLocked = now < userScrollLockUntil;
+            
+            // ⚠️ On ne scrolle QUE si :
+            // 1. Ce n'est pas le 1er verset (pour laisser le titre visible)
+            // 2. Le verrou utilisateur est expiré
+            // 3. On n'est pas juste après un changement de chapitre (< 2s)
+            const canScroll = !userLocked && timeSinceSwitch > 2000;
+
             versesData.forEach((v, index) => {
                 const el = document.getElementById(`verse-${index}`);
                 if (el) {
@@ -967,14 +963,9 @@
                             document.querySelectorAll('.verse-line').forEach(l => l.classList.remove('active-verse'));
                             el.classList.add('active-verse');
                             
-                            // ⚠️ Ne pas scroller si l'utilisateur est en train de lire manuellement
-                            if (!isUserScrolling) {
-                                if (index === 0) {
-                                    // Si c'est le premier verset, remonter tout en haut pour voir le titre
-                                    mainContent.scrollTo({ top: 0, behavior: 'smooth' });
-                                } else {
-                                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                }
+                            // Scroll automatique SEULEMENT pour les versets après le 1er
+                            if (canScroll && index > 0) {
+                                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             }
                         }
                     } else {
@@ -1025,7 +1016,6 @@
 
         searchInput.addEventListener('input', (e) => renderChapters(e.target.value.trim()));
 
-        // --- 12. PARAMÈTRES ---
         function applyFontSize() {
             document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
             fontSizeValue.textContent = toArabicNumerals(currentFontSize);
@@ -1058,7 +1048,6 @@
             if (!settingsPanel.contains(e.target) && e.target !== settingsBtn) settingsPanel.classList.remove('show');
         });
 
-        // --- 13. INITIALISATION ---
         applyFontSize();
         applyLineHeight();
         applyFont(currentFont);
